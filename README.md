@@ -1,8 +1,27 @@
 # FARO Seguridad Informática
 
+![License MIT](https://img.shields.io/badge/License-MIT-yellow.svg)
+![Windows 10 | 11](https://img.shields.io/badge/Windows-10%20%7C%2011-0ea5c4)
+![PowerShell 5.1](https://img.shields.io/badge/PowerShell-5.1-39d6f2)
+![Version 1.0.0](https://img.shields.io/badge/version-1.0.0-2dd4bf)
+![Status stable](https://img.shields.io/badge/status-stable-34d399)
+
 Herramienta educativa de ciberseguridad para Windows 10 / 11: auditoría en solo lectura, reparación reversible con respaldo, contraseñas, verificación de archivos (hash), detector de phishing, checklist de endurecimiento, puertos comunes y glosario. Todo en español y la mayor parte funciona sin conexión.
 
 > FARO revisa tu PC, te dice qué corregir y lo repara con punto de restauración y copia de seguridad. La página web incluida (`index.html`) además trae las herramientas interactivas que corren en el navegador.
+
+## Contenido
+
+- [Características](#características)
+- [Requisitos](#requisitos)
+- [Instalación rápida](#instalación-rápida-recomendada)
+- [Uso del menú principal](#uso-del-menú-principal)
+- [Parámetros de línea de comandos](#parámetros-de-línea-de-comandos)
+- [Página web incluida](#página-web-incluida)
+- [Estructura del paquete](#estructura-del-paquete)
+- [Privacidad y seguridad](#privacidad-y-seguridad)
+- [Desinstalación](#desinstalación)
+- [Enlaces](#enlaces)
 
 ## Características
 
@@ -40,6 +59,8 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\Faro.ps1
 
 Si Windows muestra el aviso azul de SmartScreen: **Más información → Ejecutar de todas formas** (el script no tiene firma digital, pero es legible y local).
 
+Las versiones publicadas se descargan desde la pestaña **Releases** del repositorio, con su archivo de suma **SHA-256** para verificar que el ZIP no fue modificado.
+
 ## Uso del menú principal
 
 | Opción | Qué hace | Privilegios |
@@ -55,12 +76,23 @@ Si Windows muestra el aviso azul de SmartScreen: **Más información → Ejecuta
 | [9] Secretos olvidados | Busca claves y tokens en una carpeta | Sin administrador |
 | [W] Vigilancia en vivo | Registra conexiones a puertos sospechosos | Sin administrador |
 
-Parámetros útiles:
+## Parámetros de línea de comandos
+
+| Parámetro | Función |
+| --- | --- |
+| `-Modo <modo>` | Ejecuta un módulo directo sin menú: `auditoria`, `reparar`, `deshacer`, `herramientas`, `demo`, `publica`, `puertos`, `sitio`, `secretos`, `vigilancia` |
+| `-Simulacro` | En `reparar`, muestra los cambios que haría sin aplicarlos |
+| `-SinBarrido` | Omite el barrido de red local en la auditoría |
+| `-Salida <ruta>` | Carpeta donde se guarda el informe HTML |
+| `-Help` | Muestra uso, modos y ejemplos y cierra |
+
+Ejemplos:
 
 ```powershell
-.\Faro.ps1 -Modo auditoria          # solo el informe de auditoría
-.\Faro.ps1 -Modo reparar -Simulacro # muestra qué haría sin modificar nada
-.\Faro.ps1 -Modo demo               # informe de ejemplo
+.\Faro.ps1 -Help
+.\Faro.ps1 -Modo auditoria
+.\Faro.ps1 -Modo reparar -Simulacro
+.\Faro.ps1 -Modo demo
 ```
 
 ## Página web incluida
@@ -101,3 +133,10 @@ Configuración → Aplicaciones → FARO Seguridad Informática → Desinstalar,
 ## Licencia
 
 MIT (uso libre con atribución); ver el texto de licencia que acompaña el paquete.
+
+## Enlaces
+
+- Bitácora de cambios: [`CHANGELOG.md`](CHANGELOG.md)
+- Política de seguridad: [`SECURITY.md`](SECURITY.md)
+- Versiones publicadas: pestaña **Releases** del repositorio
+- Validación automática: flujo `Validación FARO` en la pestaña **Actions**

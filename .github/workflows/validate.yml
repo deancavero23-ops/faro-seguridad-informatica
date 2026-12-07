@@ -1,0 +1,41 @@
+name: Validación FARO
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  sintaxis:
+    name: Parser del script y de las páginas HTML
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Parser de Faro.ps1
+        shell: pwsh
+        run: |
+          $errors = $null
+          [void][System.Management.Automation.Language.Parser]::ParseFile('Faro.ps1', [ref]$null, [ref]$errors)
+          if ($errors.Count -gt 0) { $errors | ForEach-Object { $_.Message }; exit 1 }
+          Write-Host 'Faro.ps1: sintaxis OK'
+
+      - name: Estructura básica de HTML
+        run: |
+          python3 - <<'PY'
+          from html.parser import HTMLParser
+          for name in ("index.html", "Faro-Herramientas.html"):
+              with open(name, encoding="utf-8") as f:
+                  HTMLParser().feed(f.read())
+              print(f"{name}: OK")
+          PY
+
+      - name: Archivos clave presentes
+        run: |
+          test -s Faro.ps1
+          test -s Instalar-Faro.ps1
+          test -s Desinstalar-Faro.ps1
+          test -s index.html
+          test -s README.md
+          test -s LICENSE
+          test -s faro.ico

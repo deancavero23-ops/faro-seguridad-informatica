@@ -4,7 +4,32 @@
  Opciones / Options:  -Modo auditoria|reparar|deshacer|herramientas|demo|publica|puertos|sitio|secretos|vigilancia   -Simulacro   -SinBarrido
  Auditoria = solo lectura. Reparar = con punto de restauracion, respaldo y confirmacion en cada accion.
 #>
-param([ValidateSet('menu','auditoria','reparar','deshacer','herramientas','demo','publica','puertos','sitio','secretos','vigilancia')][string]$Modo = 'menu', [switch]$Simulacro, [switch]$SinBarrido, [string]$Salida)
+param([ValidateSet('menu','auditoria','reparar','deshacer','herramientas','demo','publica','puertos','sitio','secretos','vigilancia')][string]$Modo = 'menu', [switch]$Simulacro, [switch]$SinBarrido, [string]$Salida, [switch]$Help)
+
+$AppVersion = '1.0.0'
+if ($Help) {
+    Write-Host 'FARO Seguridad Informatica  v'$AppVersion -ForegroundColor Cyan
+    Write-Host ''
+    Write-Host 'Uso / Usage:'
+    Write-Host '  powershell -NoProfile -ExecutionPolicy Bypass -File .\Faro.ps1 [-Modo <modo>] [-Simulacro] [-SinBarrido] [-Salida <ruta>] [-Help]'
+    Write-Host ''
+    Write-Host 'Modos / Modes:'
+    Write-Host '  auditoria     Solo lectura; genera un informe HTML / read-only HTML report'
+    Write-Host '  reparar       Aplica correcciones con respaldo y punto de restauracion'
+    Write-Host '  deshacer      Restaura los elementos puestos en cuarentena'
+    Write-Host '  herramientas  Abre la pagina offline de utilidades'
+    Write-Host '  demo          Informe de ejemplo sin tocar el equipo'
+    Write-Host '  publica       IP publica, DNS y exposicion publica (InternetDB)'
+    Write-Host '  puertos       Puertos propios o de la red local'
+    Write-Host '  sitio         Analiza DNS, TLS y cabeceras de una URL'
+    Write-Host '  secretos      Busca claves y tokens en una carpeta'
+    Write-Host '  vigilancia    Monitoreo de conexiones en tiempo real'
+    Write-Host ''
+    Write-Host 'Ejemplos / Examples:'
+    Write-Host '  .\Faro.ps1 -Modo auditoria'
+    Write-Host '  .\Faro.ps1 -Modo reparar -Simulacro'
+    exit 0
+}
 
 $ToolsB64 = @'
 PCFET0NUWVBFIGh0bWw+CjxodG1sIGxhbmc9ImVzIj4KPGhlYWQ+CjxtZXRhIGNoYXJzZXQ9InV0
@@ -1328,6 +1353,7 @@ function Show-Menu {
     Write-Host '  |  __| / ___ \ |  _ <| |_| |' -ForegroundColor Cyan
     Write-Host '  |_|   /_/   \_\|_| \_\\___/ ' -ForegroundColor Cyan
     Write-Host '  Seguridad informatica para tu PC / Cybersecurity for your PC' -ForegroundColor Gray
+    Write-Host "  Version $AppVersion  |  Auditoria = solo lectura  |  Reparar = reversible" -ForegroundColor DarkGray
     Write-Host ''
     Write-Host '  [1] Auditoria de mi PC (solo lectura)        / Audit my PC (read-only)'
     Write-Host '  [2] Reparar con respaldo y punto de restauracion / Repair with backup + restore point'

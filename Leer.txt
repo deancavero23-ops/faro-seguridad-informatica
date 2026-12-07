@@ -1,0 +1,114 @@
+﻿==============================================================
+ FARO SEGURIDAD INFORMATICA TODO EN UNO / ALL-IN-ONE CYBERSECURITY
+==============================================================
+
+Que es / What it is
+-------------------
+FARO es una herramienta de seguridad para Windows que funciona con un solo
+archivo de PowerShell. No instala nada en segundo plano, no envia datos por
+internet y todos los informes se guardan en tu equipo.
+
+Modulos / Modules:
+  - Auditoria de seguridad (solo lectura) con informe HTML por etapas.
+  - Reparador seguro: crea punto de restauracion y respaldo antes de cambiar.
+  - Herramientas: comprobar y generar contrasenas, hash de archivos,
+    detector de phishing, checklist, tabla de puertos y glosario.
+  - Analisis de IP publica, DNS y puertos expuestos.
+  - Analisis de sitios web (DNS, TLS, cabeceras de seguridad).
+  - Busqueda de claves y secretos olvidados en una carpeta.
+  - Vigilancia de conexiones en tiempo real.
+
+Requisitos / Requirements
+-------------------------
+  - Windows 10 u 11 (64 bits).
+  - PowerShell 5.1 (ya viene con Windows).
+  - No hace falta internet para la auditoria ni las herramientas.
+  - La opcion [2] Reparar necesita ejecutarse como administrador.
+
+--------------------------------------------------------------
+ INSTALACION / INSTALLATION
+--------------------------------------------------------------
+METODO RAPIDO, SIN DESCOMPRIMIR / FAST METHOD, NO EXTRACTION NEEDED
+----------------------------------------------------------------
+  - Opcion 1: clic derecho en FARO-Instalador.ps1 > "Ejecutar con PowerShell".
+  - Opcion 2: doble clic en FARO-Instalador.bat.
+  - El instalador se descomprime solo en la carpeta temporal y borra
+    los archivos temporales al terminar. No necesita WinRAR ni ningun
+    programa para descomprimir.
+
+Forma recomendada / Recommended:
+  1. Abre la carpeta FARO-Paquete.
+  2. Clic derecho en Instalar-Faro.ps1 > "Ejecutar con PowerShell".
+  3. Listo: aparecen los atajos "FARO Seguridad Informatica" y
+     "FARO Herramientas" en el Escritorio y en el Menu Inicio.
+
+Tambien por linea de comandos / Or from a command line:
+  powershell -NoProfile -ExecutionPolicy Bypass -File .\Instalar-Faro.ps1
+
+El programa se copia en:  %LOCALAPPDATA%\Programs\FARO
+No requiere permisos de administrador para instalar.
+
+Uso directo sin instalar / Run without installing:
+  powershell -NoProfile -ExecutionPolicy Bypass -File .\Faro.ps1
+
+--------------------------------------------------------------
+ MENU / MENU OPTIONS
+--------------------------------------------------------------
+  [1] Auditoria de mi PC (solo lectura)  - genera un informe HTML.
+  [2] Reparar con respaldo y punto de restauracion (usar como admin).
+  [3] Deshacer: devuelve los elementos de inicio puestos en cuarentena.
+  [4] Herramientas: contrasenas, hash, phishing, checklist, puertos.
+  [5] Demo con datos de ejemplo (no toca tu PC).
+  [6] Mi IP publica, DNS y puertas abiertas.
+  [7] Puertas abiertas: mi red o un equipo (solo equipos propios).
+  [8] Analizar un sitio web (DNS, TLS, cabeceras).
+  [9] Claves, secretos y certificados olvidados.
+  [W] Vigilancia en tiempo real de puertos y conexiones.
+  [0] Salir.
+
+Ejemplos por linea de comandos / Command-line examples:
+  powershell -NoProfile -ExecutionPolicy Bypass -File .\Faro.ps1 -Modo demo
+  powershell -NoProfile -ExecutionPolicy Bypass -File .\Faro.ps1 -Modo auditoria
+  powershell -NoProfile -ExecutionPolicy Bypass -File .\Faro.ps1 -Modo reparar -Simulacro
+  powershell -NoProfile -ExecutionPolicy Bypass -File .\Faro.ps1 -Modo herramientas
+  powershell -NoProfile -ExecutionPolicy Bypass -File .\Faro.ps1 -Modo publica
+  powershell -NoProfile -ExecutionPolicy Bypass -File .\Faro.ps1 -Modo sitio
+
+  -Simulacro  = solo muestra lo que haria, no cambia nada (recomendado probar).
+  -SinBarrido = omite el barrido de ping de la red (auditoria mas rapida).
+  -Salida <carpeta> = guarda los informes en esa carpeta.
+
+--------------------------------------------------------------
+ REPARACION Y DESHACER / REPAIR AND UNDO
+--------------------------------------------------------------
+  - La opcion [2] crea antes:
+      * un punto de restauracion de Windows (rstrui.exe para volver atras);
+      * un respaldo en Documentos\FARO-Respaldo\<fecha>\ con registro.txt
+        y COMO-DESHACER.txt.
+  - Los programas de inicio dudosos se "ponen en cuarentena" (reversible),
+    no se borran. La opcion [3] los restaura.
+  - Para revertir cambios del sistema tambien puede usar rstrui.exe.
+
+--------------------------------------------------------------
+ DONDE GUARDA LAS COSAS / FILES IT CREATES
+--------------------------------------------------------------
+  - Informes HTML: Escritorio (FARO-Informe-*.html, FARO-Red-*.html).
+  - Herramientas al abrir [4]: Escritorio\Faro-Herramientas.html.
+  - Respaldos de reparacion: Documentos\FARO-Respaldo\<fecha>\.
+  - Registro de vigilancia: Documentos\FARO-Vigilancia\.
+
+--------------------------------------------------------------
+ DESINSTALAR / UNINSTALL
+--------------------------------------------------------------
+  - Panel > Aplicaciones > FARO Seguridad Informática > Desinstalar; o
+  - ejecute Desinstalar-Faro.ps1 (tambien dentro de la carpeta instalada).
+  - La desinstalacion borra el programa y los atajos, pero conserva los
+    informes y los respaldos para que usted decida que hacer con ellos.
+
+PRIVACIDAD / PRIVACY
+--------------------
+  - La auditoria y las herramientas funcionan sin enviar informacion.
+  - El analisis de sitio [8] y el de IP publica [6] hacen consultas DNS/HTTP
+    publicas a servicios conocidos; no se envian contrasenas ni archivos.
+  - No use la opcion [7] en equipos que no sean suyos o sin permiso escrito:
+    escanear puertos de terceros puede ser ilegal.

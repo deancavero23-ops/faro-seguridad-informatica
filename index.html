@@ -1,0 +1,820 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FARO Seguridad Informática — Auditoría, reparación y herramientas</title>
+<meta name="description" content="FARO Seguridad Informática: auditoría, reparación con respaldo, contraseñas, hash, phishing, checklist, red y vigilancia para Windows. Todo offline en una sola app, con herramientas que funcionan en esta página.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='15' fill='%2310222c'/%3E%3Cpath d='M32 13L11 5v15z' fill='%2339d6f2' opacity='.45'/%3E%3Cpath d='M32 13l21-8v15z' fill='%2339d6f2' opacity='.45'/%3E%3Cpath d='M27 52l1.6-25h6.8L37 52z' fill='%23eef6f8'/%3E%3Crect x='28.6' y='19' width='6.8' height='7' rx='2' fill='%23fbbf24'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0b141a; --bg2:#0e1c24; --panel:#10222c; --card:#122630; --card2:#0f1f27;
+  --line:#1f3a48; --ink:#e9f2f6; --slate:#96abb7; --cyan:#39d6f2; --cyan-deep:#0ea5c4;
+  --teal:#2dd4bf; --amber:#fbbf24; --ok:#34d399; --bad:#f87171;
+  --radius:16px; --shadow:0 14px 40px rgba(0,0,0,.45);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;color:var(--ink);background:var(--bg);line-height:1.6}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;background:radial-gradient(900px 420px at 70% -80px,rgba(57,214,242,.14),transparent 60%),radial-gradient(700px 380px at 10% 10%,rgba(45,212,191,.08),transparent 55%);z-index:0}
+a{color:inherit;text-decoration:none}
+svg{display:block}
+.wrap{max-width:1080px;margin:0 auto;padding:0 24px;position:relative;z-index:1}
+/* ===== Nav ===== */
+.nav{position:sticky;top:0;z-index:20;background:rgba(11,20,26,.88);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.nav-in{display:flex;align-items:center;gap:18px;height:64px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:.12em}
+.brand small{display:block;font-size:11px;letter-spacing:.03em;color:#8fb3c2;font-weight:500}
+.nav-links{display:flex;gap:22px;margin-left:auto;align-items:center}
+.nav-links a{color:#c2d6df;font-size:14px;font-weight:500}
+.nav-links a:hover{color:#fff}
+.nav-cta{background:var(--cyan);color:#06222b;font-weight:700;padding:9px 16px;border-radius:10px;font-size:14px}
+.nav-cta:hover{filter:brightness(1.08)}
+@media(max-width:860px){.nav-links a:not(.nav-cta){display:none}}
+/* ===== Hero ===== */
+.hero{padding:72px 0 64px}
+.hero-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:48px;align-items:center}
+.badge{display:inline-flex;align-items:center;gap:8px;background:rgba(57,214,242,.1);color:var(--cyan);border:1px solid rgba(57,214,242,.32);padding:6px 14px;border-radius:999px;font-size:13px;font-weight:600;margin-bottom:18px}
+.badge .dot{width:8px;height:8px;border-radius:50%;background:var(--cyan);box-shadow:0 0 10px var(--cyan)}
+.hero h1{font-size:44px;line-height:1.12;margin:0 0 16px;font-weight:800;letter-spacing:-.01em;color:#fff}
+.hero h1 em{color:var(--cyan);font-style:normal}
+.hero p.lead{font-size:17px;color:#b8cbd6;margin:0 0 26px;max-width:540px}
+.cta-row{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:26px}
+.btn{display:inline-flex;align-items:center;gap:9px;padding:13px 22px;border-radius:12px;font-weight:700;font-size:15px;cursor:pointer;border:0}
+.btn-primary{background:var(--cyan);color:#06222b}
+.btn-primary:hover{filter:brightness(1.08)}
+.btn-ghost{background:rgba(255,255,255,.05);color:#fff;border:1px solid #2a4a5a}
+.btn-ghost:hover{background:rgba(57,214,242,.1)}
+.trust{display:flex;gap:22px;flex-wrap:wrap;color:#9db8c4;font-size:13px}
+.trust span{display:inline-flex;align-items:center;gap:8px}
+.trust svg{flex-shrink:0}
+/* Hero visual */
+.hero-visual{display:flex;flex-direction:column;gap:18px}
+.logo-card{background:linear-gradient(145deg,var(--panel),var(--bg2));border:1px solid var(--line);border-radius:22px;padding:30px;display:flex;flex-direction:column;align-items:center;gap:16px;box-shadow:var(--shadow)}
+.logo-card .word{font-size:24px;font-weight:800;letter-spacing:.18em;color:#fff}
+.logo-card .tag{font-size:12.5px;color:var(--slate);text-align:center}
+.terminal{background:#081218;border:1px solid var(--line);border-radius:14px;padding:16px 18px;font-family:'JetBrains Mono',Consolas,monospace;font-size:12.5px;color:#c4d8e2}
+.terminal .bar{display:flex;gap:7px;margin-bottom:12px}
+.terminal .bar i{width:10px;height:10px;border-radius:50%;background:#335364}
+.terminal .bar i:nth-child(1){background:#b3261e}.terminal .bar i:nth-child(2){background:#c99a00}.terminal .bar i:nth-child(3){background:#1f7a4d}
+.terminal .ln{padding:2px 0;white-space:pre-wrap}
+.terminal .prompt{color:var(--cyan)}
+.terminal .ok{color:#7fe0b8}
+.cursor{display:inline-block;width:8px;height:14px;background:var(--cyan);vertical-align:-2px;animation:blink 1.1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+/* ===== Stats ===== */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;padding:10px 0 8px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px}
+.stat b{display:block;font-size:26px;font-weight:800;color:var(--cyan)}
+.stat span{font-size:13px;color:var(--slate)}
+/* ===== Sections ===== */
+section.block{padding:56px 0}
+.sec-head{max-width:680px;margin-bottom:34px}
+.sec-head .kicker{color:var(--cyan);font-weight:700;font-size:13px;text-transform:uppercase;letter-spacing:.12em}
+.sec-head h2{font-size:30px;margin:8px 0 10px;font-weight:800;color:#fff}
+.sec-head p{color:var(--slate);margin:0}
+.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:22px;transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease}
+.card:hover{transform:translateY(-3px);border-color:rgba(57,214,242,.55);box-shadow:var(--shadow)}
+.card .ic{width:44px;height:44px;border-radius:12px;background:rgba(57,214,242,.12);display:flex;align-items:center;justify-content:center;margin-bottom:14px}
+.card h3{margin:0 0 8px;font-size:16.5px;color:#fff}
+.card p{margin:0;color:var(--slate);font-size:14px}
+/* ===== Tools ===== */
+.tools-card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;padding:16px 18px 0;border-bottom:1px solid var(--line)}
+.tab-btn{background:transparent;border:1px solid var(--line);color:#b8cbd6;padding:9px 15px;border-radius:10px;cursor:pointer;font-weight:600;font-size:13.5px;font-family:inherit}
+.tab-btn:hover{border-color:rgba(57,214,242,.5);color:#fff}
+.tab-btn.on{background:var(--cyan);color:#06222b;border-color:var(--cyan)}
+.tpanel{display:none;padding:24px}
+.tpanel.on{display:block}
+.thelp{background:rgba(45,212,191,.08);border-left:4px solid var(--teal);padding:12px 16px;border-radius:0 10px 10px 0;color:#c2d6df;font-size:14px;margin-bottom:18px}
+.thelp b{color:var(--teal)}
+.field{margin:14px 0}
+.field label{display:block;font-weight:600;font-size:13.5px;color:#cfe2ea;margin-bottom:6px}
+.tinput{width:100%;padding:11px 13px;background:#0b1820;border:1px solid #2a4a5a;border-radius:10px;color:var(--ink);font:inherit}
+.tinput:focus{outline:2px solid var(--cyan);outline-offset:0}
+textarea.tinput{min-height:80px;font-family:'JetBrains Mono',Consolas,monospace;font-size:13px}
+.tbtn{background:var(--cyan);color:#06222b;font-weight:700;border:0;padding:10px 18px;border-radius:10px;cursor:pointer;font-family:inherit;font-size:14px}
+.tbtn.alt{background:transparent;color:var(--cyan);border:1px solid var(--cyan)}
+.tbtn:hover{filter:brightness(1.08)}
+.rowflex{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.meter{height:12px;border-radius:8px;background:#16303c;overflow:hidden;margin:12px 0}
+.meter i{display:block;height:100%;width:0;transition:width .25s,background .25s}
+.resbox{font-family:'JetBrains Mono',Consolas,monospace;word-break:break-all;background:#081218;border:1px solid var(--line);padding:10px 12px;border-radius:10px;color:#aee7f5;font-size:13px;margin:8px 0}
+.flag{padding:5px 0;font-size:13.5px;display:flex;gap:9px;align-items:center;color:#c2d6df}
+.flag .dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.fl-ok .dot{background:var(--ok)}.fl-warn .dot{background:var(--amber)}.fl-bad .dot{background:var(--bad)}
+.tnote{color:var(--slate);font-size:13px}
+.check{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--line)}
+.check:last-child{border-bottom:0}
+.check input{width:20px;height:20px;margin-top:2px;accent-color:var(--cyan);flex-shrink:0}
+.check .tx{margin:0;cursor:pointer;font-size:14px;color:#d6e6ee}
+.check.done .tx{opacity:.55;text-decoration:line-through}
+.prog{height:14px;background:#16303c;border-radius:8px;overflow:hidden}.prog i{display:block;height:100%;background:var(--ok);width:0;transition:width .3s}
+.ttable{width:100%;border-collapse:collapse}
+.ttable th,.ttable td{text-align:left;padding:9px 11px;border-bottom:1px solid var(--line);font-size:13.5px;vertical-align:top}
+.ttable th{color:#9fc6d6;background:#0f1f27}
+.tag{padding:2px 9px;border-radius:10px;font-size:12px;color:#0b141a;font-weight:700;white-space:nowrap}
+.tag.l{background:var(--ok)}.tag.m{background:var(--amber)}.tag.h{background:var(--bad)}
+.gloss dt{font-weight:700;color:var(--cyan);margin-top:14px;font-size:15px}
+.gloss dd{margin:3px 0 0;color:#b8cbd6;font-size:14px}
+.tout{font-size:13.5px}
+.tout b{display:block;margin-top:10px;color:#cfe2ea}
+/* ===== Install ===== */
+.install{background:var(--bg2);border:1px solid rgba(57,214,242,.25);border-radius:24px;padding:40px;margin:24px 0}
+.install .sec-head h2{color:#fff}
+.install .sec-head p{color:var(--slate)}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.step{background:var(--card);border:1px solid #22424f;border-radius:16px;padding:22px}
+.step .n{width:34px;height:34px;border-radius:50%;background:var(--amber);color:#0b141a;font-weight:800;display:flex;align-items:center;justify-content:center;margin-bottom:14px}
+.step h3{margin:0 0 8px;font-size:16px;color:#fff}
+.step p{margin:0;color:#b8cbd6;font-size:14px}
+.step b{color:var(--cyan)}
+.code{margin-top:24px;background:#081218;border:1px solid var(--line);border-radius:14px;padding:18px 20px;font-family:'JetBrains Mono',Consolas,monospace;font-size:13.5px;overflow-x:auto;position:relative}
+.code .cm{color:#6f93a3}
+.code .cmd{color:#e6f3f8}
+.copy-btn{position:absolute;top:12px;right:12px;background:#1b3947;color:#cfe6ee;border:1px solid #2c5566;border-radius:8px;padding:6px 12px;font-size:12px;cursor:pointer;font-family:inherit}
+.copy-btn:hover{background:#255063;color:#fff}
+.note{margin-top:14px;font-size:13.5px;color:#b8cbd6}
+.note b{color:var(--amber)}
+/* ===== Menu list ===== */
+.menu-list{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.menu-item{display:flex;gap:14px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.menu-item .num{flex-shrink:0;width:34px;height:34px;border-radius:10px;background:var(--cyan-deep);color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center;font-size:14px}
+.menu-item h3{margin:0 0 4px;font-size:15px;color:#fff}
+.menu-item p{margin:0;font-size:13.5px;color:var(--slate)}
+/* ===== Privacy ===== */
+.privacy{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.pv{background:var(--card);border-left:5px solid var(--teal);border-radius:14px;padding:20px 22px}
+.pv h3{margin:0 0 8px;font-size:15.5px;color:#fff}
+.pv p{margin:0;color:var(--slate);font-size:14px}
+/* ===== FAQ ===== */
+details{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 20px;margin-bottom:12px}
+details summary{cursor:pointer;font-weight:600;font-size:15px;color:#fff;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:12px}
+details summary::-webkit-details-marker{display:none}
+details summary::after{content:"+";font-size:20px;color:var(--cyan);font-weight:700}
+details[open] summary::after{content:"–"}
+details p{margin:12px 0 0;color:var(--slate);font-size:14px}
+/* ===== Footer ===== */
+footer{background:#081117;border-top:1px solid var(--line);color:#8fb0bd;padding:36px 0;margin-top:48px}
+.foot{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;align-items:center}
+.foot .brand{color:#fff}
+footer small{font-size:12.5px}
+/* ===== Reduced motion ===== */
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+@media(max-width:860px){
+  .hero-grid{grid-template-columns:1fr}
+  .grid-3,.steps,.privacy,.stats{grid-template-columns:1fr 1fr}
+  .menu-list{grid-template-columns:1fr}
+  .hero h1{font-size:34px}
+  .tpanel{padding:18px 16px}
+}
+@media(max-width:520px){.grid-3,.steps,.privacy,.stats{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<!-- ===== Nav ===== -->
+<nav class="nav">
+  <div class="wrap nav-in">
+    <a class="brand" href="#inicio" aria-label="FARO Seguridad Informática inicio">
+      <svg width="34" height="34" viewBox="0 0 64 64" aria-hidden="true">
+        <rect width="64" height="64" rx="15" fill="#10222c"/>
+        <path d="M32 13L11 5v15z" fill="#39d6f2" opacity=".45"/>
+        <path d="M32 13l21-8v15z" fill="#39d6f2" opacity=".45"/>
+        <path d="M27 52l1.6-25h6.8L37 52z" fill="#eef6f8"/>
+        <rect x="28.6" y="19" width="6.8" height="7" rx="2" fill="#fbbf24"/>
+        <path d="M28.5 35h7M28 43h8" stroke="#0ea5c4" stroke-width="2"/>
+      </svg>
+      <span>FARO<small>Seguridad Informática</small></span>
+    </a>
+    <div class="nav-links">
+      <a href="#caracteristicas">Características</a>
+      <a href="#herramientas">Herramientas</a>
+      <a href="#instalacion">Instalación</a>
+      <a href="#menu">Menú</a>
+      <a href="#faq">FAQ</a>
+      <a class="nav-cta" href="#instalacion">Instalar</a>
+    </div>
+  </div>
+</nav>
+
+<!-- ===== Hero ===== -->
+<header class="hero" id="inicio">
+  <div class="wrap hero-grid">
+    <div>
+      <span class="badge"><span class="dot"></span> Auditoría, reparación y herramientas en un solo producto</span>
+      <h1>Seguridad informática para tu PC,<br>en <em>orden y simple</em>.</h1>
+      <p class="lead">FARO revisa tu Windows paso a paso, te dice qué corregir y lo repara con respaldo y punto de restauración. Esta misma página incluye las herramientas prácticas: fuerza de contraseñas, verificación de archivos y detector de phishing. Funciona sin enviar tus datos a nadie.</p>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="#herramientas">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3v6l5 9a2 2 0 001.8 1.1h2.4A2 2 0 0020 16.9l-3.6-6.6A2 2 0 0115 9.4V3"/><path d="M7 3h4"/></svg>
+          Probar herramientas ahora
+        </a>
+        <a class="btn btn-ghost" href="#instalacion">Cómo instalarlo</a>
+      </div>
+      <div class="trust">
+        <span><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2.4" stroke-linecap="round"><path d="M20 6L9 17l-5-5"/></svg> Windows 10 / 11</span>
+        <span><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2.4" stroke-linecap="round"><path d="M20 6L9 17l-5-5"/></svg> 100% sin conexión la app</span>
+        <span><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2.4" stroke-linecap="round"><path d="M20 6L9 17l-5-5"/></svg> Gratis y sin publicidad</span>
+        <span><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2.4" stroke-linecap="round"><path d="M20 6L9 17l-5-5"/></svg> Deshacer con un clic</span>
+      </div>
+    </div>
+    <div class="hero-visual">
+      <div class="logo-card">
+        <svg width="96" height="96" viewBox="0 0 64 64" aria-label="Logo FARO Seguridad Informática">
+          <rect width="64" height="64" rx="15" fill="#10222c"/>
+          <path d="M32 13L11 5v15z" fill="#39d6f2" opacity=".35"/>
+          <path d="M32 13l21-8v15z" fill="#39d6f2" opacity=".35"/>
+          <path d="M27 52l1.6-25h6.8L37 52z" fill="#eef6f8"/>
+          <rect x="28.6" y="19" width="6.8" height="7" rx="2" fill="#fbbf24"/>
+          <path d="M28.5 35h7M28 43h8" stroke="#0ea5c4" stroke-width="2"/>
+          <path d="M12 57q6-4 12 0t12 0t12 0" stroke="#0ea5c4" fill="none" stroke-width="2.4" stroke-linecap="round"/>
+        </svg>
+        <div class="word">FARO</div>
+        <div class="tag">El faro que guía: revisa, corrige y vuelve atrás si hace falta.<br>Seguridad informática práctica, en español.</div>
+      </div>
+      <div class="terminal" aria-label="Vista previa del menú de FARO">
+        <div class="bar"><i></i><i></i><i></i></div>
+        <div class="ln prompt">FARO Seguridad Informática — TODO EN UNO</div>
+        <div class="ln">[1] <span class="ok">Auditoría</span> de mi PC (solo lectura)</div>
+        <div class="ln">[2] Reparar con respaldo y punto de restauración</div>
+        <div class="ln">[4] Herramientas: contraseñas, hash, phishing</div>
+        <div class="ln">[8] Analizar un sitio web (DNS, TLS, cabeceras)</div>
+        <div class="ln prompt">&gt; <span class="cursor"></span></div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- ===== Stats ===== -->
+<div class="wrap">
+  <div class="stats">
+    <div class="stat"><b>10+</b><span>Herramientas y análisis integrados</span></div>
+    <div class="stat"><b>1</b><span>App, sin instalar servicios raros</span></div>
+    <div class="stat"><b>0</b><span>Datos enviados a internet sin pedirlo</span></div>
+    <div class="stat"><b>3-2-1</b><span>Respaldos y puntos de restauración</span></div>
+  </div>
+</div>
+
+<!-- ===== Features ===== -->
+<section class="block" id="caracteristicas">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="kicker">Características</div>
+      <h2>Todo lo que un usuario de PC necesita, sin tecnicismos</h2>
+      <p>Cada módulo termina en un informe claro en español, con el paso exacto para corregir cada hallazgo.</p>
+    </div>
+    <div class="grid-3">
+      <div class="card">
+        <div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#39d6f2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg></div>
+        <h3>Auditoría de seguridad</h3>
+        <p>Revisa actualizaciones, Defender, firewall, cifrado, RDP, SMBv1, cuentas, puertos y programas de inicio. Genera un informe HTML con puntaje.</p>
+      </div>
+      <div class="card">
+        <div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#39d6f2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3v5h5"/><path d="M19 8v11a1 1 0 01-1 1H6a1 1 0 01-1-1V4a1 1 0 011-1h8l5 5z"/><path d="M9 13h6M9 17h4"/></svg></div>
+        <h3>Reparador con respaldo</h3>
+        <p>Antes de cambiar nada crea un punto de restauración y una copia de la configuración. La opción Simulacro muestra qué haría sin tocar el equipo.</p>
+      </div>
+      <div class="card">
+        <div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#39d6f2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3M15 8l2 2"/></svg></div>
+        <h3>Contraseñas seguras</h3>
+        <p>Comprueba la fuerza de una clave, estima el tiempo de romperla por fuerza bruta y genera contraseñas largas con el generador integrado.</p>
+      </div>
+      <div class="card">
+        <div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#39d6f2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg></div>
+        <h3>Red y puertos</h3>
+        <p>Ve tu IP pública, DNS usados y puertos visibles desde internet; escanea tu red casera y conoce qué significa cada puerto común.</p>
+      </div>
+      <div class="card">
+        <div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#39d6f2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M3 8h18M8 21h8M12 18v3"/></svg></div>
+        <h3>Análisis de sitios web</h3>
+        <p>Revisa DNS (SPF, DMARC, NS), certificados TLS, redirección a HTTPS y cabeceras de seguridad como CSP y HSTS. Detecta enlaces de phishing.</p>
+      </div>
+      <div class="card">
+        <div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#39d6f2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/></svg></div>
+        <h3>Secretos y vigilancia</h3>
+        <p>Busca claves y tokens olvidados en carpetas, revisa certificados por vencer y vigila conexiones nuevas en tiempo real con aviso en pantalla.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== Tools (merged with the standalone toolkit) ===== -->
+<section class="block" id="herramientas">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="kicker">Herramientas interactivas</div>
+      <h2>Probá las utilidades acá mismo, sin instalar nada</h2>
+      <p>Fuerza de contraseñas, huellas de archivos (hash), detector de phishing, checklist de Windows, tabla de puertos y glosario. Todo se procesa en tu navegador: nada de lo que escribes sale de tu equipo.</p>
+    </div>
+    <div class="tools-card">
+      <div class="tabs" role="tablist" aria-label="Herramientas de FARO">
+        <button class="tab-btn on" data-t="pw" type="button">Contraseñas</button>
+        <button class="tab-btn" data-t="hash" type="button">Hash de archivos</button>
+        <button class="tab-btn" data-t="phish" type="button">Detector de phishing</button>
+        <button class="tab-btn" data-t="check" type="button">Checklist Windows</button>
+        <button class="tab-btn" data-t="ports" type="button">Puertos comunes</button>
+        <button class="tab-btn" data-t="gloss" type="button">Glosario</button>
+      </div>
+
+      <!-- Passwords -->
+      <div class="tpanel on" id="t-pw">
+        <div class="thelp"><b>Para qué sirve:</b> comprueba qué tan difícil es adivinar tu contraseña y genera claves seguras. <b>Consejo:</b> la longitud pesa más que los símbolos; 16 caracteres o más es una buena meta. El análisis ocurre solo en tu navegador.</div>
+        <div class="field">
+          <label for="t-pw">Escribí una contraseña de prueba para medir su fuerza</label>
+          <div class="rowflex">
+            <input id="t-pw" class="tinput" type="password" autocomplete="off" placeholder="Escribí acá" style="flex:1;min-width:220px">
+            <button class="tbtn alt" id="t-showpw" type="button">Mostrar</button>
+          </div>
+          <div class="meter"><i id="t-mbar"></i></div>
+          <div><b id="t-mlabel"></b> <span class="tnote" id="t-minfo"></span></div>
+          <div id="t-mflags"></div>
+        </div>
+        <hr style="border-color:var(--line);border-style:solid;border-width:1px 0 0;margin:22px 0">
+        <div class="field">
+          <label for="t-len">Longitud: <b id="t-lenv">16</b> caracteres</label>
+          <input id="t-len" type="range" min="8" max="64" value="16" style="width:100%">
+          <div class="rowflex" style="margin:10px 0">
+            <label style="display:flex;gap:7px;align-items:center;margin:0;font-weight:400;color:#cfe2ea"><input type="checkbox" id="t-cU" checked style="width:16px;height:16px;accent-color:var(--cyan)"> A-Z mayúsculas</label>
+            <label style="display:flex;gap:7px;align-items:center;margin:0;font-weight:400;color:#cfe2ea"><input type="checkbox" id="t-cL" checked style="width:16px;height:16px;accent-color:var(--cyan)"> a-z minúsculas</label>
+            <label style="display:flex;gap:7px;align-items:center;margin:0;font-weight:400;color:#cfe2ea"><input type="checkbox" id="t-cD" checked style="width:16px;height:16px;accent-color:var(--cyan)"> 0-9 números</label>
+            <label style="display:flex;gap:7px;align-items:center;margin:0;font-weight:400;color:#cfe2ea"><input type="checkbox" id="t-cS" checked style="width:16px;height:16px;accent-color:var(--cyan)"> Símbolos !@#$</label>
+          </div>
+          <div class="resbox" id="t-gout" aria-live="polite">—</div>
+          <div class="rowflex"><button class="tbtn" id="t-gen" type="button">Generar contraseña</button><button class="tbtn alt" id="t-cpy" type="button">Copiar</button></div>
+        </div>
+      </div>
+
+      <!-- Hash -->
+      <div class="tpanel" id="t-hash">
+        <div class="thelp"><b>Para qué sirve:</b> el hash es la «huella digital» de un archivo. Si bajaste un programa y la página publica su SHA-256, calculalo y comparalo: si no coincide, el archivo cambió o está dañado. Todo ocurre en tu PC.</div>
+        <div class="field"><label for="t-htxt">Texto para calcular su hash (opcional)</label><textarea id="t-htxt" class="tinput" placeholder="Escribí o pegá un texto..."></textarea></div>
+        <div class="field"><label for="t-hfile">o elegí un archivo de tu equipo</label><input id="t-hfile" type="file" class="tinput"></div>
+        <button class="tbtn" id="t-hgo" type="button">Calcular SHA-1 / SHA-256 / SHA-384 / SHA-512</button>
+        <div class="tout" id="t-hout"></div>
+        <div class="field" style="margin-top:14px"><label for="t-hcmp">Pegá acá el hash esperado para comparar</label><input id="t-hcmp" class="tinput" autocomplete="off" placeholder="Ejemplo: 9f86d081..."><div id="t-hmatch" style="margin-top:8px;font-weight:700"></div></div>
+      </div>
+
+      <!-- Phishing -->
+      <div class="tpanel" id="t-phish">
+        <div class="thelp"><b>Para qué sirve:</b> pegá un enlace sospechoso sin abrirlo y revisa señales típicas de engaño. Es una ayuda, no una garantía: ante la duda, escribí vos la dirección oficial en el navegador.</div>
+        <div class="rowflex"><input id="t-url" class="tinput" placeholder="https://ejemplo-sospechoso.com" style="flex:1;min-width:220px"><button class="tbtn" id="t-pgo" type="button">Analizar enlace</button></div>
+        <div class="tout" id="t-pout"></div>
+        <div class="field" style="margin-top:18px"><h3 style="font-size:15px;color:#fff;margin:0 0 8px">Cómo reconocer un correo falso</h3><div id="t-tips"></div></div>
+      </div>
+
+      <!-- Checklist -->
+      <div class="tpanel" id="t-check">
+        <div class="thelp"><b>Para qué sirve:</b> una lista práctica para endurecer tu computadora con Windows. Marca lo que ya tienes; el progreso se guarda en este navegador.</div>
+        <div class="field">
+          <div class="rowflex" style="justify-content:space-between"><b>Tu progreso: <span id="t-cpct"></span></b></div>
+          <div class="prog" style="margin-top:8px"><i id="t-cbar"></i></div>
+        </div>
+        <div id="t-clist"></div>
+      </div>
+
+      <!-- Ports -->
+      <div class="tpanel" id="t-ports">
+        <div class="thelp"><b>Para qué sirve:</b> un puerto es una «puerta» por la que un servicio recibe conexiones. Conocer los comunes te ayuda a ver qué está expuesto y qué es riesgoso. Escribí un número o nombre para filtrar.</div>
+        <input id="t-pf" class="tinput" placeholder="Filtrar, por ejemplo: 443 o SSH">
+        <div style="overflow-x:auto;margin-top:12px"><table class="ttable"><thead><tr><th>Puerto</th><th>Servicio</th><th>Qué es</th><th>Riesgo si está expuesto a internet</th></tr></thead><tbody id="t-ptb"></tbody></table></div>
+      </div>
+
+      <!-- Glossary -->
+      <div class="tpanel" id="t-gloss">
+        <div class="thelp"><b>Para qué sirve:</b> términos clave de seguridad explicados con palabras simples. Usá el buscador.</div>
+        <input id="t-gf" class="tinput" placeholder="Buscar término, por ejemplo: phishing">
+        <dl class="gloss" id="t-gl"></dl>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== Install ===== -->
+<section class="block" id="instalacion">
+  <div class="wrap">
+    <div class="install">
+      <div class="sec-head">
+        <div class="kicker" style="color:var(--amber)">Instalación en 3 pasos</div>
+        <h2>Listo en menos de un minuto</h2>
+        <p>No necesita licencias ni instaladores pesados. Se instala en tu carpeta de usuario y se desinstala desde Aplicaciones.</p>
+      </div>
+      <div class="steps">
+        <div class="step">
+          <div class="n">1</div>
+          <h3>Descargar y extraer</h3>
+          <p>Bajá el paquete y hacé clic derecho → «Extraer todo» en una carpeta. No lo abras desde adentro del comprimido.</p>
+        </div>
+        <div class="step">
+          <div class="n">2</div>
+          <h3>Ejecutar el instalador</h3>
+          <p>Doble clic en <b>FARO-Instalador.bat</b>, o clic derecho en <b>Instalar-Faro.ps1</b> → «Ejecutar con PowerShell». Crea los atajos del Escritorio y del Menú Inicio.</p>
+        </div>
+        <div class="step">
+          <div class="n">3</div>
+          <h3>Abrir y usar</h3>
+          <p>Doble clic en el atajo <b>FARO Seguridad Informática</b>. La opción [2] Reparar se abre con «Ejecutar como administrador».</p>
+        </div>
+      </div>
+      <div class="code">
+        <button class="copy-btn" id="copyBtn" type="button">Copiar comando</button>
+        <div class="cm"># Opción recomendada: doble clic en FARO-Instalador.bat</div>
+        <div class="cmd" id="cmdLine">powershell -NoProfile -ExecutionPolicy Bypass -File .\FARO-Instalador.ps1</div>
+        <div class="cm" style="margin-top:8px"># Para usarlo directo, sin instalar:</div>
+        <div class="cmd">powershell -NoProfile -ExecutionPolicy Bypass -File .\Faro.ps1</div>
+      </div>
+      <p class="note"><b>Nota:</b> la auditoría [1] y las herramientas funcionan sin privilegios. Solo la reparación [2] pide administrador, y siempre crea respaldo y punto de restauración antes de tocar algo. Si aparece el aviso azul de SmartScreen: «Más información» → «Ejecutar de todas formas».</p>
+    </div>
+  </div>
+</section>
+
+<!-- ===== Menu ===== -->
+<section class="block" id="menu">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="kicker">El menú</div>
+      <h2>Qué hace cada opción de la app</h2>
+      <p>La ventana principal guía de a una vez; cada módulo explica en español qué revisa y cómo corregirlo. Las herramientas de la sección superior funcionan ya en esta página.</p>
+    </div>
+    <div class="menu-list">
+      <div class="menu-item"><div class="num">1</div><div><h3>Auditoría del PC</h3><p>Solo lectura. Informe HTML por etapas con puntaje de 0 a 100.</p></div></div>
+      <div class="menu-item"><div class="num">2</div><div><h3>Reparar con respaldo</h3><p>Firewall, RDP, SMBv1, invitado, inicio dudoso; todo reversible.</p></div></div>
+      <div class="menu-item"><div class="num">3</div><div><h3>Deshacer</h3><p>Restaura los elementos puestos en cuarentena durante la reparación.</p></div></div>
+      <div class="menu-item"><div class="num">4</div><div><h3>Herramientas</h3><p>Fuerza de contraseñas, generador, hash de archivos y detector de phishing.</p></div></div>
+      <div class="menu-item"><div class="num">5</div><div><h3>Demo con ejemplos</h3><p>Muestra cómo se ve un informe sin tocar tu equipo.</p></div></div>
+      <div class="menu-item"><div class="num">6</div><div><h3>IP pública y DNS</h3><p>Qué puertos ve internet, vulnerabilidades conocidas y DNS en uso.</p></div></div>
+      <div class="menu-item"><div class="num">7</div><div><h3>Puertos abiertos</h3><p>Equipos de tu red o un solo equipo propio; nunca escanear lo que no es tuyo.</p></div></div>
+      <div class="menu-item"><div class="num">8</div><div><h3>Análisis de sitio</h3><p>DNS, DMARC/SPF, TLS, cabeceras de seguridad y cookies.</p></div></div>
+      <div class="menu-item"><div class="num">9</div><div><h3>Secretos olvidados</h3><p>Claves privadas, tokens y contraseñas en texto plano dentro de una carpeta.</p></div></div>
+      <div class="menu-item"><div class="num">W</div><div><h3>Vigilancia en vivo</h3><p>Detecta puertos nuevos y conexiones a puertos sospechosos con registro.</p></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== Privacy ===== -->
+<section class="block" id="privacidad">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="kicker">Privacidad y seguridad</div>
+      <h2>Diseñado para no comprometerte</h2>
+    </div>
+    <div class="privacy">
+      <div class="pv"><h3>Funciona offline</h3><p>La auditoría y las herramientas de la app no dependen de internet. Solo los módulos de red pública y sitios hacen consultas DNS/HTTP públicas.</p></div>
+      <div class="pv"><h3>Cambios reversibles</h3><p>Reparar guarda un punto de restauración, exporta el registro y el firewall, y pone en cuarentena en vez de borrar.</p></div>
+      <div class="pv"><h3>Sin datos personales</h3><p>No hay cuentas ni telemetría. Los informes quedan en tu Escritorio y los respaldos en Documentos; las herramientas de esta página no envían nada.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== FAQ ===== -->
+<section class="block" id="faq">
+  <div class="wrap" style="max-width:780px">
+    <div class="sec-head">
+      <div class="kicker">Preguntas frecuentes</div>
+      <h2>Antes de empezar</h2>
+    </div>
+    <details>
+      <summary>¿Las herramientas de esta página necesitan instalarse?</summary>
+      <p>No. El medidor y generador de contraseñas, el cálculo de hash, el detector de phishing, el checklist, la tabla de puertos y el glosario funcionan acá mismo en el navegador. Solo el checklist guarda tu progreso en este equipo; el resto no guarda nada.</p>
+    </details>
+    <details>
+      <summary>¿Necesito conexión a internet para la app?</summary>
+      <p>No. La auditoría, el reparador y las herramientas funcionan sin conexión. Las opciones [6] y [8] consultan servicios públicos de DNS/red para dar resultados, pero no envían tus archivos ni contraseñas.</p>
+    </details>
+    <details>
+      <summary>¿La opción [2] Reparar puede romper algo?</summary>
+      <p>Antes de aplicar cambios crea un punto de restauración de Windows y una copia de la configuración en Documentos. Primero podés ejecutar el simulacro (-Simulacro) para ver exactamente qué haría, sin modificar nada.</p>
+    </details>
+    <details>
+      <summary>¿Cómo se desinstala?</summary>
+      <p>En Configuración → Aplicaciones → FARO Seguridad Informática → Desinstalar, o ejecutá Desinstalar-Faro.ps1. Los informes y respaldos se conservan para que decidas qué hacer con ellos.</p>
+    </details>
+    <details>
+      <summary>¿Puedo llevarlo a otra computadora?</summary>
+      <p>Sí: copiá el paquete a un pendrive, extraelo y ejecutá el instalador. Requiere Windows 10 u 11 de 64 bits con PowerShell 5.1, que ya viene incluido.</p>
+    </details>
+  </div>
+</section>
+
+<!-- ===== Footer ===== -->
+<footer>
+  <div class="wrap foot">
+    <a class="brand" href="#inicio">
+      <svg width="28" height="28" viewBox="0 0 64 64" aria-hidden="true">
+        <rect width="64" height="64" rx="15" fill="#10222c"/>
+        <path d="M32 13L11 5v15z" fill="#39d6f2" opacity=".45"/>
+        <path d="M32 13l21-8v15z" fill="#39d6f2" opacity=".45"/>
+        <path d="M27 52l1.6-25h6.8L37 52z" fill="#eef6f8"/>
+        <rect x="28.6" y="19" width="6.8" height="7" rx="2" fill="#fbbf24"/>
+      </svg>
+      <span>FARO<small>Seguridad Informática</small></span>
+    </a>
+    <small>Herramienta educativa de seguridad. Complementa, no reemplaza, el sentido común y el soporte técnico profesional.</small>
+    <small id="year">© FARO</small>
+  </div>
+</footer>
+
+<script>
+(function(){
+  /* Botón copiar comando + año */
+  var btn=document.getElementById('copyBtn'), cmd=document.getElementById('cmdLine');
+  btn.addEventListener('click',function(){
+    var text=cmd.textContent.trim();
+    function done(){btn.textContent='Copiado';setTimeout(function(){btn.textContent='Copiar comando';},1600);}
+    if(navigator.clipboard && navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(done).catch(done);}
+    else{var ta=document.createElement('textarea');ta.value=text;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');}catch(e){}document.body.removeChild(ta);done();}
+  });
+  document.getElementById('year').textContent='© FARO '+new Date().getFullYear();
+
+  /* Pestañas de herramientas */
+  var tabBtns=document.querySelectorAll('.tab-btn');
+  tabBtns.forEach(function(b){
+    b.addEventListener('click',function(){
+      tabBtns.forEach(function(x){x.classList.remove('on');});
+      b.classList.add('on');
+      document.querySelectorAll('.tpanel').forEach(function(p){p.classList.remove('on');});
+      var el=document.getElementById('t-'+b.dataset.t);
+      if(el){el.classList.add('on');}
+    });
+  });
+
+  /* ===== Contraseñas ===== */
+  var COMMON=['password','contraseña','contrasena','123456','qwerty','admin','letmein','welcome','abc123','iloveyou','dragon','111111','passw0rd','football','monkey','login'];
+  function fmt(s){
+    if(s<1) return 'al instante';
+    if(s<60) return Math.round(s)+' segundos';
+    if(s<3600) return Math.round(s/60)+' minutos';
+    if(s<86400) return Math.round(s/3600)+' horas';
+    if(s<31536000) return Math.round(s/86400)+' días';
+    if(s<3.15e9) return Math.round(s/31536000)+' años';
+    return 'siglos o más';
+  }
+  var pw=document.getElementById('t-pw');
+  function checkPw(){
+    var bar=document.getElementById('t-mbar'), fl=document.getElementById('t-mflags');
+    fl.innerHTML='';
+    var p=pw.value;
+    if(!p){bar.style.width='0';document.getElementById('t-mlabel').textContent='';document.getElementById('t-minfo').textContent='';return;}
+    var pool=0;
+    if(/[a-z]/.test(p))pool+=26;
+    if(/[A-Z]/.test(p))pool+=26;
+    if(/\d/.test(p))pool+=10;
+    if(/[^A-Za-z0-9]/.test(p))pool+=33;
+    var bits=p.length*Math.log2(pool), flags=[];
+    if(p.length<12)flags.push('f_short');
+    if(COMMON.some(function(w){return p.toLowerCase().indexOf(w)>=0;})){flags.push('f_common');bits=Math.min(bits,20);}
+    if(/(.)\1{2,}/.test(p)){flags.push('f_rep');bits-=10;}
+    if(/(abc|bcd|cde|qwe|wer|asd|012|123|234|345|456|567|678|789)/i.test(p)){flags.push('f_seq');bits-=10;}
+    if([/[a-z]/,/[A-Z]/,/\d/,/[^A-Za-z0-9]/].filter(function(r){return r.test(p);}).length===1)flags.push('f_one');
+    bits=Math.max(0,Math.round(bits));
+    var lv=bits<28?0:bits<45?1:bits<60?2:bits<80?3:4;
+    var cols=['#f87171','#d9622b','#fbbf24','#34d399','#2dd4bf'];
+    var names=['Muy débil','Débil','Aceptable','Fuerte','Excelente'];
+    bar.style.width=(lv+1)*20+'%';
+    bar.style.background=cols[lv];
+    var lab=document.getElementById('t-mlabel');
+    lab.textContent=names[lv];
+    lab.style.color=cols[lv];
+    document.getElementById('t-minfo').textContent=' · '+bits+' bits de entropía; tiempo estimado por fuerza bruta: '+fmt(Math.pow(2,bits)/1e10);
+    var msgs={
+      f_short:'Es corta: usá al menos 12 caracteres (mejor 16).',
+      f_common:'Contiene una palabra o clave muy común.',
+      f_rep:'Tiene caracteres repetidos (aaa, 111).',
+      f_seq:'Tiene secuencias fáciles (abc, 123, qwe).',
+      f_one:'Usa un solo tipo de carácter: mezclá o alargala.',
+      f_good:'No se detectaron patrones débiles.'
+    };
+    (flags.length?flags:['f_good']).forEach(function(f){
+      var d=document.createElement('div');
+      d.className='flag '+(f==='f_good'?'fl-ok':'fl-warn');
+      var dot=document.createElement('span');dot.className='dot';
+      var tx=document.createElement('span');tx.textContent=msgs[f];
+      d.append(dot,tx);fl.append(d);
+    });
+  }
+  pw.addEventListener('input',checkPw);
+  document.getElementById('t-showpw').addEventListener('click',function(){
+    var show=pw.type==='password';
+    pw.type=show?'text':'password';
+    this.textContent=show?'Ocultar':'Mostrar';
+  });
+  var lenSlider=document.getElementById('t-len');
+  lenSlider.addEventListener('input',function(){document.getElementById('t-lenv').textContent=this.value;});
+  function randInt(n){var m=Math.floor(4294967296/n)*n,a=new Uint32Array(1);do{crypto.getRandomValues(a);}while(a[0]>=m);return a[0]%n;}
+  document.getElementById('t-gen').addEventListener('click',function(){
+    var sets=[['t-cU','ABCDEFGHIJKLMNOPQRSTUVWXYZ'],['t-cL','abcdefghijklmnopqrstuvwxyz'],['t-cD','0123456789'],['t-cS','!@#$%^&*()-_=+[]{};:,.?']]
+      .filter(function(s){return document.getElementById(s[0]).checked;})
+      .map(function(s){return s[1];});
+    if(!sets.length){document.getElementById('t-cL').checked=true;sets=[['abcdefghijklmnopqrstuvwxyz']];}
+    var n=parseInt(lenSlider.value,10), all=sets.join(''), out=sets.map(function(s){return s[randInt(s.length)];});
+    while(out.length<n){out.push(all[randInt(all.length)]);}
+    for(var i=out.length-1;i>0;i--){var j=randInt(i+1);var tmp=out[i];out[i]=out[j];out[j]=tmp;}
+    var box=document.getElementById('t-gout');
+    box.textContent=out.join('');
+    box.dataset.v=out.join('');
+  });
+  document.getElementById('t-cpy').addEventListener('click',function(){
+    var v=document.getElementById('t-gout').dataset.v;
+    if(!v)return;
+    var btn2=this;
+    function done(){btn2.textContent='Copiado';setTimeout(function(){btn2.textContent='Copiar';},1500);}
+    if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(v).then(done).catch(done);}
+  });
+
+  /* ===== Hash ===== */
+  var lastH={};
+  async function tDigest(alg,buf){
+    var arr=await crypto.subtle.digest(alg,buf);
+    return Array.prototype.map.call(new Uint8Array(arr),function(b){return b.toString(16).padStart(2,'0');}).join('');
+  }
+  document.getElementById('t-hgo').addEventListener('click',async function(){
+    var out=document.getElementById('t-hout');
+    out.innerHTML='';
+    if(!(window.crypto&&crypto.subtle)){
+      var e0=document.createElement('div');e0.className='flag fl-warn';
+      e0.append(Object.assign(document.createElement('span'),{className:'dot'}),document.createElement('span'));
+      e0.lastChild.textContent='Este navegador no permite el cálculo aquí; abrí la página desde el navegador normal (Chrome o Edge) o la app [4].';
+      out.append(e0);return;
+    }
+    var f=document.getElementById('t-hfile').files[0], txt=document.getElementById('t-htxt').value;
+    var buf;
+    if(f){buf=await f.arrayBuffer();}
+    else if(txt){buf=new TextEncoder().encode(txt);}
+    else{
+      var e=document.createElement('div');e.className='flag fl-bad';
+      e.append(Object.assign(document.createElement('span'),{className:'dot'}),document.createElement('span'));
+      e.lastChild.textContent='Escribí un texto o elegí un archivo primero.';
+      out.append(e);return;
+    }
+    lastH={};
+    var names=['SHA-1','SHA-256','SHA-384','SHA-512'];
+    for(var i=0;i<names.length;i++){
+      var h=await tDigest(names[i],buf);
+      lastH[names[i]]=h;
+      var w=document.createElement('div');
+      var lab=document.createElement('b');lab.textContent=names[i];
+      var r=document.createElement('div');r.className='resbox';r.textContent=h;
+      w.append(lab,r);out.append(w);
+    }
+    cmpH();
+  });
+  function cmpH(){
+    var v=document.getElementById('t-hcmp').value.trim().toLowerCase().replace(/\s/g,'');
+    var m=document.getElementById('t-hmatch');
+    if(!v||!Object.keys(lastH).length){m.textContent='';return;}
+    var ok=Object.keys(lastH).some(function(k){return lastH[k]===v;});
+    m.textContent=ok?'Coincide: la huella es idéntica al valor esperado.':'No coincide: no confíes en este archivo.';
+    m.style.color=ok?'var(--ok)':'var(--bad)';
+  }
+  document.getElementById('t-hcmp').addEventListener('input',cmpH);
+
+  /* ===== Phishing ===== */
+  document.getElementById('t-pgo').addEventListener('click',function(){
+    var out=document.getElementById('t-pout');
+    out.innerHTML='';
+    var raw=document.getElementById('t-url').value.trim();
+    if(!raw)return;
+    function add(cls,msg){
+      var d=document.createElement('div');d.className='flag '+cls;
+      var dot=document.createElement('span');dot.className='dot';
+      var tx=document.createElement('span');tx.textContent=msg;
+      d.append(dot,tx);out.append(d);
+    }
+    var u;
+    try{u=new URL(/^[a-z]+:\/\//i.test(raw)?raw:'https://'+raw);}
+    catch(e){add('fl-bad','Enlace no válido. Escribilo completo, por ejemplo https://sitio.com');return;}
+    var h=u.hostname, parts=h.split('.'), dom=parts.slice(-2).join('.'), n=0;
+    function chk(cls,k){if(k){add(cls,k);n++;}}
+    if(u.protocol!=='https:'){add('fl-bad','No usa HTTPS: la conexión viaja sin cifrar.');n++;}
+    if(/^\d{1,3}(\.\d{1,3}){3}$/.test(h)){add('fl-bad','Usa una dirección IP en lugar de un nombre de sitio.');n++;}
+    if(raw.indexOf('@')>=0){add('fl-bad','Contiene «@»: puede ocultar el destino real.');n++;}
+    if(h.indexOf('xn--')>=0){add('fl-bad','Usa caracteres que imitan letras (punycode xn--).');n++;}
+    if(parts.length>4){add('fl-warn','Demasiados subdominios: revisá el dominio real al final.');n++;}
+    if(raw.length>75){add('fl-warn','Enlace muy largo.');n++;}
+    if(['bit.ly','tinyurl.com','t.co','goo.gl','is.gd','cutt.ly','ow.ly'].indexOf(h)>=0){add('fl-warn','Es un acortador: no se ve el destino real.');n++;}
+    if(/(login|verify|secure|account|update|bank|banco|paypal|signin)/i.test(h)){add('fl-warn','El nombre incluye palabras de gancho (login, verify, secure, banco...).');n++;}
+    if((h.match(/-/g)||[]).length>=3){add('fl-warn','Muchos guiones en el dominio.');n++;}
+    if(u.port&&['80','443'].indexOf(u.port)<0){add('fl-warn','Usa un puerto poco común.');n++;}
+    if(!n){add('fl-ok','No se detectaron señales sospechosas, pero verificá siempre quién envió el correo.');}
+    var d=document.createElement('div');d.className='tnote';d.style.marginTop='10px';
+    d.textContent='Dominio real: '+dom;
+    out.append(d);
+  });
+  var tips=['Urgencia o amenaza («tu cuenta será cerrada hoy»).','El remitente no coincide con la empresa real.',
+    'Enlaces cuyo destino real es distinto al texto (pasá el cursor encima).','Archivos adjuntos inesperados (.zip, .exe, .docm).',
+    'Piden contraseñas, códigos de verificación o datos bancarios.'];
+  var tipsBox=document.getElementById('t-tips');
+  tips.forEach(function(t){
+    var d=document.createElement('div');d.className='flag fl-warn';
+    var dot=document.createElement('span');dot.className='dot';
+    var tx=document.createElement('span');tx.textContent=t;
+    d.append(dot,tx);tipsBox.append(d);
+  });
+
+  /* ===== Checklist ===== */
+  var CK=[
+    'Windows Update al día (Configuración › Windows Update).',
+    'Microsoft Defender activo (Seguridad de Windows › Protección antivirus).',
+    'Firewall activado en todas las redes (Seguridad de Windows › Firewall).',
+    'Cuenta diaria sin permisos de administrador.',
+    'Cifrado de disco: BitLocker o Cifrado de dispositivo.',
+    'Ingreso con PIN o Windows Hello y bloqueo automático de pantalla.',
+    'Copia de seguridad 3-2-1 probada (puedes restaurar un archivo).',
+    'Navegador actualizado y con extensiones mínimas.',
+    'Programas que no usas, desinstalados (Aplicaciones instaladas).',
+    'Wi-Fi del hogar con WPA2/WPA3 y contraseña del router cambiada.'
+  ];
+  var ckBox=document.getElementById('t-clist');
+  var st={};
+  try{st=JSON.parse(localStorage.getItem('faro_tc'))||{};}catch(e){st={};}
+  CK.forEach(function(item,i){
+    var d=document.createElement('div');d.className='check'+(st[i]?' done':'');
+    var c=document.createElement('input');c.type='checkbox';c.checked=!!st[i];c.id='tck'+i;
+    var l=document.createElement('label');l.className='tx';l.htmlFor=c.id;l.textContent=item;
+    c.addEventListener('change',function(){
+      st[i]=c.checked;d.classList.toggle('done',c.checked);
+      try{localStorage.setItem('faro_tc',JSON.stringify(st));}catch(e){}
+      updCk();
+    });
+    d.append(c,l);ckBox.append(d);
+  });
+  function updCk(){
+    var done=CK.filter(function(_,i){return st[i];}).length;
+    var p=Math.round(done/CK.length*100);
+    document.getElementById('t-cpct').textContent=done+'/'+CK.length+' ('+p+'%)';
+    document.getElementById('t-cbar').style.width=p+'%';
+  }
+  updCk();
+
+  /* ===== Puertos ===== */
+  var P=[
+    [21,'FTP','Transferencia de archivos sin cifrar',2],
+    [22,'SSH','Acceso remoto cifrado',1],
+    [23,'Telnet','Acceso remoto sin cifrar (obsoleto)',2],
+    [25,'SMTP','Envío de correo',1],
+    [53,'DNS','Traduce nombres a IP',1],
+    [80,'HTTP','Web sin cifrar',1],
+    [110,'POP3','Recepción de correo',1],
+    [123,'NTP','Sincroniza la hora',0],
+    [135,'RPC','Servicios internos de Windows',2],
+    [139,'NetBIOS','Compartir archivos antiguo',2],
+    [143,'IMAP','Recepción de correo',1],
+    [443,'HTTPS','Web cifrada',0],
+    [445,'SMB','Compartir archivos de Windows',2],
+    [1433,'SQL Server','Base de datos Microsoft',2],
+    [3306,'MySQL','Base de datos',2],
+    [3389,'RDP','Escritorio remoto de Windows',2],
+    [5900,'VNC','Control remoto de pantalla',2],
+    [8080,'HTTP alt.','Web alternativa / proxy',1]
+  ];
+  function portsRender(){
+    var q=document.getElementById('t-pf').value.toLowerCase(), tb=document.getElementById('t-ptb');
+    tb.innerHTML='';
+    P.filter(function(p){return !q||(p[0]+' '+p[1]+' '+p[2]).toLowerCase().indexOf(q)>=0;}).forEach(function(p){
+      var tr=document.createElement('tr');
+      var riskCl=['l','m','h'][p[3]], riskTxt=['Bajo','Medio','Alto'][p[3]];
+      [p[0],p[1],p[2]].forEach(function(x){var td=document.createElement('td');td.textContent=x;tr.append(td);});
+      var td=document.createElement('td'), s=document.createElement('span');
+      s.className='tag '+riskCl;s.textContent=riskTxt;td.append(s);tr.append(td);
+      tb.append(tr);
+    });
+  }
+  document.getElementById('t-pf').addEventListener('input',portsRender);
+  portsRender();
+
+  /* ===== Glosario ===== */
+  var G=[
+    ['Phishing','Engaño para que entregues datos haciéndose pasar por alguien de confianza.'],
+    ['Malware','Programa creado para dañar, espiar o controlar un equipo.'],
+    ['Ransomware','Malware que cifra tus archivos y pide un pago para devolverlos.'],
+    ['2FA / MFA','Segundo paso para entrar, además de la contraseña (app de autenticador o código).'],
+    ['Hash','Resultado de una función que resume datos en una huella única; no se puede revertir.'],
+    ['Cifrado','Convertir datos en algo ilegible sin la clave correcta.'],
+    ['Firewall','Filtro que permite o bloquea conexiones de red.'],
+    ['VPN','Túnel cifrado entre tu equipo y otra red.'],
+    ['Vulnerabilidad','Fallo que podría aprovecharse para atacar un sistema.'],
+    ['Exploit','Método o código que aprovecha una vulnerabilidad.'],
+    ['Ingeniería social','Manipular personas, no máquinas, para conseguir acceso.'],
+    ['Fuerza bruta','Probar muchas combinaciones hasta dar con una contraseña.'],
+    ['Zero-day','Vulnerabilidad que aún no tiene parche conocido.'],
+    ['Tríada CIA','Confidencialidad, Integridad y Disponibilidad: los tres objetivos de la seguridad.']
+  ];
+  function glRender(){
+    var q=document.getElementById('t-gf').value.toLowerCase(), gl=document.getElementById('t-gl');
+    gl.innerHTML='';
+    G.filter(function(g){return !q||(g[0]+' '+g[1]).toLowerCase().indexOf(q)>=0;}).forEach(function(g){
+      var dt=document.createElement('dt');dt.textContent=g[0];
+      var dd=document.createElement('dd');dd.textContent=g[1];
+      gl.append(dt,dd);
+    });
+  }
+  document.getElementById('t-gf').addEventListener('input',glRender);
+  glRender();
+})();
+</script>
+</body>
+</html>

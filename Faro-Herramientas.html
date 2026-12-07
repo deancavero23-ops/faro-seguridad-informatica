@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FARO Seguridad Informática / Cybersecurity</title>
+<style>
+:root{--ink:#101820;--ink2:#1b2733;--slate:#5b6770;--paper:#eef0f2;--card:#fff;--line:#d5dade;--sig:#f2a900;--blue:#2b5c8a;--ok:#1f7a4d;--bad:#b3261e;--warn:#9a6a00}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.55 system-ui,"Segoe UI",sans-serif;color:var(--ink);background:var(--paper);display:flex;min-height:100vh}
+aside{width:250px;background:var(--ink);color:#dfe5ea;padding:20px 14px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:6px;flex-shrink:0}
+.brand{display:flex;align-items:center;gap:10px;padding:0 6px 14px}
+.brand b{font-size:26px;letter-spacing:.12em;color:#fff}
+.brand small{display:block;color:#9fb0bd;font-size:12px;letter-spacing:0}
+nav button{all:unset;display:block;width:100%;box-sizing:border-box;padding:10px 12px;border-radius:8px;cursor:pointer;color:#c9d3da}
+nav button:hover{background:var(--ink2)}
+nav button[aria-current=true]{background:var(--blue);color:#fff}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--sig);outline-offset:2px}
+.lang{margin-top:auto;display:flex;gap:6px}
+.lang button{flex:1;padding:8px;border-radius:8px;border:1px solid #3a4856;background:transparent;color:#dfe5ea;cursor:pointer}
+.lang button[aria-pressed=true]{background:var(--sig);color:var(--ink);border-color:var(--sig);font-weight:700}
+main{flex:1;padding:32px 40px;max-width:980px}
+section{display:none}section.on{display:block}
+h1{font-size:30px;margin:0 0 6px}h2{font-size:19px;margin:22px 0 8px}
+.help{background:#e3edf6;border-left:5px solid var(--blue);padding:12px 16px;border-radius:0 8px 8px 0;margin:12px 0 20px}
+.help b{color:var(--blue)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px;margin:14px 0}
+label{display:block;font-weight:600;margin:10px 0 4px}
+input[type=text],input[type=password],textarea,select{width:100%;padding:10px 12px;border:1px solid #aab4bb;border-radius:8px;font:inherit;background:#fff}
+textarea{min-height:90px;font-family:Consolas,monospace}
+.btn{background:var(--blue);color:#fff;border:0;padding:10px 16px;border-radius:8px;cursor:pointer;font:inherit;font-weight:600}
+.btn.alt{background:#fff;color:var(--blue);border:1px solid var(--blue)}
+.btn:hover{filter:brightness(1.1)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.meter{height:12px;border-radius:6px;background:#dde2e6;overflow:hidden;margin:10px 0}
+.meter i{display:block;height:100%;width:0;background:var(--bad);transition:width .25s,background .25s}
+.step{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--line)}
+.step:last-child{border:0}
+.step input{width:22px;height:22px;margin-top:3px;accent-color:var(--blue);flex-shrink:0}
+.step.done .tx{opacity:.55;text-decoration:line-through}
+.step .go{margin-left:auto;flex-shrink:0}
+.prog{height:14px;background:#dde2e6;border-radius:7px;overflow:hidden}.prog i{display:block;height:100%;background:var(--ok);width:0;transition:width .3s}
+.res{font-family:Consolas,monospace;word-break:break-all;background:#f5f7f8;border:1px solid var(--line);padding:8px 10px;border-radius:6px;margin:4px 0}
+.fl{padding:6px 0;display:flex;gap:8px}.fl.ok{color:var(--ok)}.fl.warn{color:var(--warn)}.fl.bad{color:var(--bad)}
+table{border-collapse:collapse;width:100%;background:#fff}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:#e6eaed}
+.tag{padding:2px 8px;border-radius:10px;font-size:13px;color:#fff}
+.tag.l{background:var(--ok)}.tag.m{background:var(--warn)}.tag.h{background:var(--bad)}
+.gl dt{font-weight:700;color:var(--blue);margin-top:12px}.gl dd{margin:2px 0 0}
+.note{color:var(--slate);font-size:14px}
+@media(max-width:800px){body{flex-direction:column}aside{width:100%;height:auto;position:static}nav{display:flex;flex-wrap:wrap;gap:4px}nav button{width:auto}main{padding:20px 16px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<aside>
+  <div class="brand">
+    <svg width="46" height="46" viewBox="0 0 64 64" aria-label="FARO"><rect width="64" height="64" rx="14" fill="#10222c"/><path d="M28 21 6 12v18z" fill="#39d6f2" opacity=".45"/><path d="M36 21l22-9v18z" fill="#39d6f2" opacity=".45"/><path d="M25 52l3.5-28h7L39 52z" fill="#eef6f8"/><rect x="27" y="14" width="10" height="9" rx="2" fill="#fbbf24"/><path d="M26 36h12M25.5 44h13" stroke="#0ea5c4" stroke-width="3"/></svg>
+    <div><b>FARO</b><small data-i="tag"></small></div>
+  </div>
+  <nav id="nav"></nav>
+  <div class="lang"><button data-l="0" aria-pressed="true">Español</button><button data-l="1" aria-pressed="false">English</button></div>
+</aside>
+<main>
+<section id="guide">
+  <h1 data-i="guide_t"></h1>
+  <div class="help" data-i="guide_h"></div>
+  <div class="card"><div class="row"><b data-i="progress"></b><span id="pct"></span></div><div class="prog"><i id="pbar"></i></div></div>
+  <div class="card" id="steps"></div>
+</section>
+
+<section id="pass">
+  <h1 data-i="pass_t"></h1>
+  <div class="help" data-i="pass_h"></div>
+  <div class="card">
+    <h2 data-i="pass_test"></h2>
+    <label for="pw" data-i="pass_in"></label>
+    <div class="row"><input id="pw" type="password" autocomplete="off" style="flex:1"><button class="btn alt" id="showpw" data-i="show"></button></div>
+    <div class="meter"><i id="mbar"></i></div>
+    <div><b id="mlabel"></b> <span class="note" id="minfo"></span></div>
+    <div id="mflags"></div>
+    <p class="note" data-i="pass_priv"></p>
+  </div>
+  <div class="card">
+    <h2 data-i="gen_t"></h2>
+    <label for="len"><span data-i="len"></span>: <b id="lenv">16</b></label>
+    <input id="len" type="range" min="8" max="64" value="16" style="width:100%">
+    <div class="row" style="margin:10px 0">
+      <label><input type="checkbox" id="cU" checked> A-Z</label><label><input type="checkbox" id="cL" checked> a-z</label>
+      <label><input type="checkbox" id="cD" checked> 0-9</label><label><input type="checkbox" id="cS" checked> !@#$</label>
+    </div>
+    <div class="res" id="gout" aria-live="polite">—</div>
+    <div class="row"><button class="btn" id="gen" data-i="gen"></button><button class="btn alt" id="cpy" data-i="copy"></button></div>
+  </div>
+</section>
+
+<section id="hash">
+  <h1 data-i="hash_t"></h1>
+  <div class="help" data-i="hash_h"></div>
+  <div class="card">
+    <label for="htxt" data-i="hash_text"></label><textarea id="htxt"></textarea>
+    <label for="hfile" data-i="hash_file"></label><input id="hfile" type="file">
+    <div class="row" style="margin-top:12px"><button class="btn" id="hgo" data-i="calc"></button></div>
+    <div id="hout"></div>
+    <label for="hcmp" data-i="hash_cmp"></label><input id="hcmp" type="text" autocomplete="off">
+    <div id="hmatch" style="margin-top:8px;font-weight:700"></div>
+  </div>
+</section>
+
+<section id="phish">
+  <h1 data-i="ph_t"></h1>
+  <div class="help" data-i="ph_h"></div>
+  <div class="card">
+    <label for="url" data-i="ph_in"></label>
+    <div class="row"><input id="url" type="text" placeholder="https://..." style="flex:1"><button class="btn" id="pgo" data-i="analyze"></button></div>
+    <div id="pout"></div>
+  </div>
+  <div class="card"><h2 data-i="ph_tips_t"></h2><div id="tips"></div></div>
+</section>
+
+<section id="check">
+  <h1 data-i="ck_t"></h1>
+  <div class="help" data-i="ck_h"></div>
+  <div class="card"><div class="row"><b data-i="progress"></b><span id="cpct"></span></div><div class="prog"><i id="cbar"></i></div></div>
+  <div class="card" id="clist"></div>
+</section>
+
+<section id="ports">
+  <h1 data-i="po_t"></h1>
+  <div class="help" data-i="po_h"></div>
+  <div class="card">
+    <label for="pf" data-i="search"></label><input id="pf" type="text">
+    <div style="overflow-x:auto;margin-top:12px"><table><thead><tr><th data-i="port"></th><th data-i="svc"></th><th data-i="what"></th><th data-i="risk"></th></tr></thead><tbody id="ptb"></tbody></table></div>
+  </div>
+</section>
+
+<section id="gloss">
+  <h1 data-i="gl_t"></h1>
+  <div class="help" data-i="gl_h"></div>
+  <div class="card"><input id="gf" type="text" aria-label="search" style="margin-bottom:8px"><dl class="gl" id="gl"></dl></div>
+</section>
+</main>
+
+<script>
+const T={
+tag:["Herramientas de seguridad informática","Cybersecurity toolkit"],
+n_guide:["Guía paso a paso","Step-by-step guide"],n_pass:["Contraseñas","Passwords"],n_hash:["Verificar archivos (hash)","Verify files (hash)"],
+n_phish:["Detector de phishing","Phishing detector"],n_check:["Checklist de tu PC","PC checklist"],n_ports:["Puertos comunes","Common ports"],n_gloss:["Glosario","Glossary"],
+progress:["Tu progreso:","Your progress:"],show:["Mostrar","Show"],hide:["Ocultar","Hide"],copy:["Copiar","Copy"],calc:["Calcular","Calculate"],analyze:["Analizar","Analyze"],search:["Buscar","Search"],
+guide_t:["Empieza aquí: tu ruta hacia la excelencia","Start here: your path to excellence"],
+guide_h:["<b>Cómo usar FARO:</b> sigue los pasos en orden y marca cada uno al terminarlo. Los botones «Abrir herramienta» te llevan a la herramienta que te ayuda con ese paso. Tu progreso se guarda en este equipo. Todo funciona sin internet y nada de lo que escribes sale de tu PC.","<b>How to use FARO:</b> follow the steps in order and tick each one when done. The “Open tool” buttons take you to the tool that helps with that step. Your progress is saved on this computer. Everything works offline and nothing you type leaves your PC."],
+open:["Abrir herramienta","Open tool"],
+s1:["Actualiza tu sistema y tus programas. Es la defensa más barata y efectiva contra ataques conocidos.","Update your system and apps. It is the cheapest, most effective defense against known attacks."],
+s2:["Usa un administrador de contraseñas y una contraseña única y larga para cada cuenta.","Use a password manager and a unique, long password for every account."],
+s3:["Activa la verificación en dos pasos (2FA) en correo, banco y redes. Mejor con app autenticadora que por SMS.","Turn on two-factor authentication (2FA) for email, bank and social accounts. Prefer an authenticator app over SMS."],
+s4:["Aprende a reconocer phishing: es la puerta de entrada de la mayoría de los ataques.","Learn to spot phishing: it is the entry point for most attacks."],
+s5:["Haz copias de seguridad con la regla 3-2-1: 3 copias, 2 tipos de medio, 1 fuera de casa.","Back up with the 3-2-1 rule: 3 copies, 2 media types, 1 off-site."],
+s6:["Aprende redes: IP, DNS, TCP/UDP y puertos. Sin esto no se entiende ningún ataque ni defensa.","Learn networking: IP, DNS, TCP/UDP and ports. Without it no attack or defense makes sense."],
+s7:["Aprende la teoría y el vocabulario de seguridad: criptografía, hashes, malware, vulnerabilidades.","Learn security theory and vocabulary: cryptography, hashes, malware, vulnerabilities."],
+s8:["Practica de forma legal en laboratorios (TryHackMe, Hack The Box, OverTheWire) y prepara una certificación como Security+.","Practice legally in labs (TryHackMe, Hack The Box, OverTheWire) and prepare for a certification such as Security+."],
+pass_t:["Contraseñas","Passwords"],
+pass_h:["<b>Para qué sirve:</b> comprueba qué tan difícil es adivinar tu contraseña y genera contraseñas seguras. <b>Consejo:</b> la longitud pesa más que los símbolos. 16 caracteres o más es una buena meta.","<b>What it is for:</b> checks how hard your password is to guess and generates strong ones. <b>Tip:</b> length matters more than symbols. Aim for 16+ characters."],
+pass_test:["Comprobar una contraseña","Check a password"],pass_in:["Escribe una contraseña para probar","Type a password to test"],
+pass_priv:["Se analiza solo en tu navegador. No uses aquí tu contraseña real si compartes pantalla.","It is analyzed only in your browser. Do not use your real password here if you are sharing your screen."],
+gen_t:["Generar una contraseña segura","Generate a strong password"],len:["Longitud","Length"],gen:["Generar","Generate"],
+lv0:["Muy débil","Very weak"],lv1:["Débil","Weak"],lv2:["Aceptable","Fair"],lv3:["Fuerte","Strong"],lv4:["Excelente","Excellent"],
+bits:["bits de entropía. Tiempo estimado para romperla por fuerza bruta (10 mil millones de intentos/s):","bits of entropy. Estimated brute-force time (10 billion guesses/s):"],
+f_short:["Es corta: usa al menos 12 caracteres.","Too short: use at least 12 characters."],
+f_common:["Contiene una palabra o clave muy común.","Contains a very common word or password."],
+f_rep:["Tiene caracteres repetidos (aaa, 111).","Has repeated characters (aaa, 111)."],
+f_seq:["Tiene secuencias fáciles (abc, 123, qwe).","Has easy sequences (abc, 123, qwe)."],
+f_one:["Usa un solo tipo de carácter. Mezcla o alarga.","Uses only one character type. Mix or lengthen."],
+f_good:["No se detectaron patrones débiles.","No weak patterns detected."],
+t_inst:["al instante","instantly"],t_s:["segundos","seconds"],t_m:["minutos","minutes"],t_h:["horas","hours"],t_d:["días","days"],t_y:["años","years"],t_c:["siglos o más","centuries or more"],
+hash_t:["Verificar archivos y textos (hash)","Verify files and text (hash)"],
+hash_h:["<b>Para qué sirve:</b> un hash es la «huella digital» de un archivo. Si descargas un programa y la web publica su SHA-256, calcula el hash aquí y compáralo: si no coincide, el archivo cambió o está dañado. Todo ocurre en tu PC.","<b>What it is for:</b> a hash is a file's “fingerprint”. If you download a program and the site publishes its SHA-256, compute it here and compare: if it does not match, the file was altered or corrupted. Everything happens on your PC."],
+hash_text:["Texto","Text"],hash_file:["o elige un archivo","or choose a file"],hash_cmp:["Pega aquí el hash esperado para comparar","Paste the expected hash to compare"],
+match:["✔ Coincide","✔ Match"],nomatch:["✘ No coincide: no confíes en este archivo","✘ No match: do not trust this file"],nohash:["Escribe un texto o elige un archivo primero.","Type some text or choose a file first."],
+ph_t:["Detector de phishing","Phishing detector"],
+ph_h:["<b>Para qué sirve:</b> pega un enlace sospechoso (sin abrirlo) y FARO revisa señales típicas de engaño. Es una ayuda, no una garantía: ante la duda, entra escribiendo tú la dirección oficial.","<b>What it is for:</b> paste a suspicious link (without opening it) and FARO checks for typical deception signs. It is an aid, not a guarantee: when in doubt, type the official address yourself."],
+ph_in:["Enlace a revisar","Link to check"],
+p_bad:["Enlace no válido. Escríbelo completo, por ejemplo https://sitio.com","Invalid link. Type it in full, e.g. https://site.com"],
+p_http:["No usa HTTPS (conexión sin cifrar).","Does not use HTTPS (unencrypted)."],
+p_ip:["Usa una dirección IP en vez de un nombre de sitio.","Uses an IP address instead of a site name."],
+p_at:["Contiene «@»: puede ocultar el destino real.","Contains “@”: can hide the real destination."],
+p_puny:["Usa caracteres que imitan letras (punycode, xn--).","Uses look-alike characters (punycode, xn--)."],
+p_sub:["Demasiados subdominios: mira el dominio real al final.","Too many subdomains: check the real domain at the end."],
+p_long:["Enlace muy largo.","Very long link."],
+p_short:["Es un acortador: no se ve el destino real.","URL shortener: the real destination is hidden."],
+p_kw:["El nombre del sitio incluye palabras de gancho (login, verify, secure, bank...).","The site name has bait words (login, verify, secure, bank...)."],
+p_hy:["Muchos guiones en el dominio.","Many hyphens in the domain."],
+p_port:["Usa un puerto poco común.","Uses an unusual port."],
+p_ok:["No se detectaron señales sospechosas, pero verifica siempre el remitente.","No suspicious signs found, but always verify the sender."],
+p_dom:["Dominio real:","Real domain:"],
+ph_tips_t:["Cómo reconocer un correo falso","How to spot a fake email"],
+tips:[["Urgencia o amenaza («tu cuenta será cerrada hoy»).","Remitente que no coincide con la empresa real.","Enlaces cuyo destino real es distinto al texto (pasa el cursor).","Archivos adjuntos inesperados (.zip, .exe, .docm).","Piden contraseñas, códigos o datos bancarios."],["Urgency or threats (“your account will be closed today”).","Sender that does not match the real company.","Links whose real target differs from the text (hover to see).","Unexpected attachments (.zip, .exe, .docm).","They ask for passwords, codes or bank details."]],
+ck_t:["Checklist de seguridad de tu PC (Windows)","PC security checklist (Windows)"],
+ck_h:["<b>Para qué sirve:</b> una lista práctica para endurecer tu computadora. Marca lo que ya tienes. Cada punto indica dónde encontrarlo.","<b>What it is for:</b> a practical list to harden your computer. Tick what you already have. Each item says where to find it."],
+c:[["Windows Update al día (Configuración › Windows Update).","Windows Update up to date (Settings › Windows Update)."],
+["Microsoft Defender activo (Seguridad de Windows › Protección antivirus).","Microsoft Defender on (Windows Security › Virus protection)."],
+["Firewall activado en todas las redes (Seguridad de Windows › Firewall).","Firewall on for all networks (Windows Security › Firewall)."],
+["Cuenta diaria sin permisos de administrador.","Daily account without administrator rights."],
+["Cifrado de disco: BitLocker o Cifrado de dispositivo.","Disk encryption: BitLocker or Device encryption."],
+["Inicio de sesión con PIN o Windows Hello y bloqueo automático de pantalla.","Sign-in with PIN or Windows Hello and automatic screen lock."],
+["Copia de seguridad 3-2-1 probada (puedes restaurar un archivo).","Tested 3-2-1 backup (you can restore a file)."],
+["Navegador actualizado y con extensiones mínimas.","Browser updated with minimal extensions."],
+["Programas que no usas, desinstalados (Aplicaciones instaladas).","Unused programs uninstalled (Installed apps)."],
+["Wi-Fi del hogar con WPA2/WPA3 y contraseña del router cambiada.","Home Wi-Fi with WPA2/WPA3 and router password changed."]],
+po_t:["Puertos comunes","Common ports"],
+po_h:["<b>Para qué sirve:</b> un puerto es una «puerta» por la que un servicio recibe conexiones. Conocer los comunes te ayuda a entender qué está expuesto y qué es riesgoso. Escribe un número o nombre para filtrar.","<b>What it is for:</b> a port is a “door” through which a service accepts connections. Knowing the common ones helps you see what is exposed and what is risky. Type a number or name to filter."],
+svc:["Servicio","Service"],port:["Puerto","Port"],what:["Qué es","What it is"],risk:["Riesgo si está expuesto a internet","Risk if exposed to the internet"],
+r:[["Bajo","Low"],["Medio","Medium"],["Alto","High"]],
+P:[[21,"FTP",["Transferencia de archivos sin cifrar","Unencrypted file transfer"],2],[22,"SSH",["Acceso remoto cifrado","Encrypted remote access"],1],[23,"Telnet",["Acceso remoto sin cifrar (obsoleto)","Unencrypted remote access (obsolete)"],2],[25,"SMTP",["Envío de correo","Mail sending"],1],[53,"DNS",["Traduce nombres a IP","Translates names to IPs"],1],[80,"HTTP",["Web sin cifrar","Unencrypted web"],1],[110,"POP3",["Recibir correo","Receive mail"],1],[123,"NTP",["Sincroniza la hora","Time sync"],0],[135,"RPC",["Servicios de Windows","Windows services"],2],[139,"NetBIOS",["Compartir archivos antiguo","Legacy file sharing"],2],[143,"IMAP",["Recibir correo","Receive mail"],1],[443,"HTTPS",["Web cifrada","Encrypted web"],0],[445,"SMB",["Compartir archivos de Windows","Windows file sharing"],2],[1433,"SQL Server",["Base de datos Microsoft","Microsoft database"],2],[3306,"MySQL",["Base de datos","Database"],2],[3389,"RDP",["Escritorio remoto de Windows","Windows Remote Desktop"],2],[5900,"VNC",["Control remoto de pantalla","Remote screen control"],2],[8080,"HTTP alt.",["Web alternativa / proxy","Alternate web / proxy"],1]],
+gl_t:["Glosario","Glossary"],
+gl_h:["<b>Para qué sirve:</b> términos clave explicados con palabras simples. Usa el buscador.","<b>What it is for:</b> key terms in plain words. Use the search box."],
+G:[["Phishing",["Engaño para que entregues datos haciéndose pasar por alguien de confianza.","Trick to make you hand over data by posing as someone trustworthy."]],
+["Malware",["Programa creado para dañar, espiar o controlar un equipo.","Software built to damage, spy on or control a device."]],
+["Ransomware",["Malware que cifra tus archivos y pide un pago para devolverlos.","Malware that encrypts your files and demands payment."]],
+["2FA / MFA",["Segundo paso para entrar, además de la contraseña.","A second step to sign in besides the password."]],
+["Hash",["Resultado de una función que resume datos en una huella única. No se puede revertir.","Output of a function that condenses data into a unique fingerprint. It cannot be reversed."]],
+["Cifrado",["Convertir datos en algo ilegible sin la clave.","Turning data into something unreadable without the key."]],
+["Firewall",["Filtro que permite o bloquea conexiones de red.","Filter that allows or blocks network connections."]],
+["VPN",["Túnel cifrado entre tu equipo y otra red.","Encrypted tunnel between your device and another network."]],
+["Vulnerabilidad",["Fallo que podría aprovecharse para atacar un sistema.","A flaw that could be used to attack a system."]],
+["Exploit",["Método o código que aprovecha una vulnerabilidad.","Method or code that takes advantage of a vulnerability."]],
+["Ingeniería social",["Manipular personas, no máquinas, para conseguir acceso.","Manipulating people, not machines, to gain access."]],
+["Fuerza bruta",["Probar combinaciones hasta acertar una contraseña.","Trying combinations until a password is guessed."]],
+["Zero-day",["Vulnerabilidad aún sin parche conocido.","A vulnerability with no known patch yet."]],
+["CIA (tríada)",["Confidencialidad, Integridad y Disponibilidad: los 3 objetivos de la seguridad.","Confidentiality, Integrity, Availability: the 3 goals of security."]]]
+};
+let L=0;try{L=localStorage.getItem("faro_l")==="1"?1:(localStorage.getItem("faro_l")===null&&!(navigator.language||"es").startsWith("es")?1:0)}catch(e){}
+const $=id=>document.getElementById(id), t=k=>T[k][L];
+const sv=(k,v)=>{try{localStorage.setItem("faro_"+k,JSON.stringify(v))}catch(e){}}, ld=(k,d)=>{try{return JSON.parse(localStorage.getItem("faro_"+k))||d}catch(e){return d}};
+const SECS=[["guide","n_guide"],["pass","n_pass"],["hash","n_hash"],["phish","n_phish"],["check","n_check"],["ports","n_ports"],["gloss","n_gloss"]];
+let cur="guide";
+function go(id){cur=id;document.querySelectorAll("section").forEach(s=>s.classList.toggle("on",s.id===id));document.querySelectorAll("#nav button").forEach(b=>b.setAttribute("aria-current",b.dataset.go===id));window.scrollTo(0,0)}
+function checklist(box,items,key,pctEl,barEl,links){
+  const st=ld(key,{});box.innerHTML="";
+  items.forEach((it,i)=>{
+    const d=document.createElement("div");d.className="step"+(st[i]?" done":"");
+    const c=document.createElement("input");c.type="checkbox";c.checked=!!st[i];c.id=key+i;
+    const l=document.createElement("label");l.className="tx";l.htmlFor=c.id;l.style.cssText="font-weight:400;margin:0;cursor:pointer";l.textContent=it;
+    c.onchange=()=>{st[i]=c.checked;sv(key,st);d.classList.toggle("done",c.checked);upd()};
+    d.append(c,l);
+    if(links&&links[i]){const b=document.createElement("button");b.className="btn alt go";b.textContent=t("open");b.onclick=()=>go(links[i]);d.append(b)}
+    box.append(d)});
+  function upd(){const n=items.filter((_,i)=>st[i]).length,p=Math.round(n/items.length*100);pctEl.textContent=n+"/"+items.length+" ("+p+"%)";barEl.style.width=p+"%"}
+  upd();
+}
+function render(){
+  document.documentElement.lang=L?"en":"es";
+  document.querySelectorAll("[data-i]").forEach(e=>{const v=t(e.dataset.i);e.innerHTML=v});
+  $("nav").innerHTML="";SECS.forEach(([id,k])=>{const b=document.createElement("button");b.dataset.go=id;b.textContent=t(k);b.onclick=()=>go(id);$("nav").append(b)});
+  document.querySelectorAll(".lang button").forEach(b=>b.setAttribute("aria-pressed",String(+b.dataset.l===L)));
+  checklist($("steps"),["s1","s2","s3","s4","s5","s6","s7","s8"].map(t),"g",$("pct"),$("pbar"),{1:"pass",3:"phish",5:"ports",6:"gloss"});
+  checklist($("clist"),T.c.map(x=>x[L]),"c",$("cpct"),$("cbar"));
+  $("tips").innerHTML="";T.tips[L].forEach(x=>{const p=document.createElement("div");p.className="fl";p.textContent="• "+x;$("tips").append(p)});
+  $("gout").textContent=$("gout").dataset.v||"—";
+  $("pw").placeholder=L?"Type here":"Escribe aquí";
+  $("showpw").textContent=t($("pw").type==="text"?"hide":"show");
+  checkPw();portsRender();glRender();go(cur);
+}
+document.querySelectorAll(".lang button").forEach(b=>b.onclick=()=>{L=+b.dataset.l;try{localStorage.setItem("faro_l",L)}catch(e){}render()});
+
+/* Passwords */
+const COMMON=["password","contraseña","contrasena","123456","qwerty","admin","letmein","welcome","abc123","iloveyou","dragon","111111","passw0rd","football","monkey","login"];
+function fmt(s){if(s<1)return t("t_inst");if(s<60)return Math.round(s)+" "+t("t_s");if(s<3600)return Math.round(s/60)+" "+t("t_m");if(s<86400)return Math.round(s/3600)+" "+t("t_h");if(s<31536000)return Math.round(s/86400)+" "+t("t_d");if(s<3.15e9)return Math.round(s/31536000)+" "+t("t_y");return t("t_c")}
+function checkPw(){
+  const p=$("pw").value,bar=$("mbar"),fl=$("mflags");fl.innerHTML="";
+  if(!p){bar.style.width="0";$("mlabel").textContent="";$("minfo").textContent="";return}
+  let pool=0;if(/[a-z]/.test(p))pool+=26;if(/[A-Z]/.test(p))pool+=26;if(/\d/.test(p))pool+=10;if(/[^A-Za-z0-9]/.test(p))pool+=33;
+  let bits=p.length*Math.log2(pool),flags=[];
+  if(p.length<12)flags.push("f_short");
+  if(COMMON.some(w=>p.toLowerCase().includes(w))){flags.push("f_common");bits=Math.min(bits,20)}
+  if(/(.)\1{2,}/.test(p)){flags.push("f_rep");bits-=10}
+  if(/(abc|bcd|cde|qwe|wer|asd|012|123|234|345|456|567|678|789)/i.test(p)){flags.push("f_seq");bits-=10}
+  if([/[a-z]/,/[A-Z]/,/\d/,/[^A-Za-z0-9]/].filter(r=>r.test(p)).length===1)flags.push("f_one");
+  bits=Math.max(0,Math.round(bits));
+  const lv=bits<28?0:bits<45?1:bits<60?2:bits<80?3:4,cols=["#b3261e","#d9622b","#c99a00","#4c9a2a","#1f7a4d"];
+  bar.style.width=(lv+1)*20+"%";bar.style.background=cols[lv];
+  $("mlabel").textContent=t("lv"+lv);$("mlabel").style.color=cols[lv];
+  $("minfo").textContent=bits+" "+t("bits")+" "+fmt(Math.pow(2,bits)/1e10);
+  (flags.length?flags:["f_good"]).forEach(f=>{const d=document.createElement("div");d.className="fl "+(f==="f_good"?"ok":"warn");d.textContent=(f==="f_good"?"✔ ":"⚠ ")+t(f);fl.append(d)});
+}
+$("pw").oninput=checkPw;
+$("showpw").onclick=()=>{const s=$("pw").type==="password";$("pw").type=s?"text":"password";$("showpw").textContent=t($("pw").type==="text"?"hide":"show")};
+$("len").oninput=()=>$("lenv").textContent=$("len").value;
+function randInt(n){const m=Math.floor(4294967296/n)*n,a=new Uint32Array(1);do{crypto.getRandomValues(a)}while(a[0]>=m);return a[0]%n}
+$("gen").onclick=()=>{
+  const sets=[["cU","ABCDEFGHIJKLMNOPQRSTUVWXYZ"],["cL","abcdefghijklmnopqrstuvwxyz"],["cD","0123456789"],["cS","!@#$%^&*()-_=+[]{};:,.?"]].filter(s=>$(s[0]).checked).map(s=>s[1]);
+  if(!sets.length){$("cL").checked=true;return $("gen").click()}
+  const n=+$("len").value,all=sets.join(""),out=sets.map(s=>s[randInt(s.length)]);
+  while(out.length<n)out.push(all[randInt(all.length)]);
+  for(let i=out.length-1;i>0;i--){const j=randInt(i+1);[out[i],out[j]]=[out[j],out[i]]}
+  $("gout").textContent=$("gout").dataset.v=out.join("");
+};
+$("cpy").onclick=async()=>{const v=$("gout").dataset.v;if(!v)return;try{await navigator.clipboard.writeText(v);$("cpy").textContent=L?"Copied ✔":"Copiado ✔";setTimeout(()=>$("cpy").textContent=t("copy"),1500)}catch(e){}};
+
+/* Hash */
+async function digest(alg,buf){return [...new Uint8Array(await crypto.subtle.digest(alg,buf))].map(b=>b.toString(16).padStart(2,"0")).join("")}
+let lastH={};
+$("hgo").onclick=async()=>{
+  const f=$("hfile").files[0],txt=$("htxt").value;let buf;
+  if(f)buf=await f.arrayBuffer();else if(txt)buf=new TextEncoder().encode(txt);
+  const out=$("hout");out.innerHTML="";
+  if(!buf){out.textContent=t("nohash");return}
+  lastH={};
+  for(const a of["SHA-1","SHA-256","SHA-384","SHA-512"]){
+    const h=await digest(a,buf);lastH[a]=h;
+    const w=document.createElement("div"),n=document.createElement("b"),r=document.createElement("div");
+    n.textContent=a;r.className="res";r.textContent=h;w.append(n,r);out.append(w)}
+  cmpH();
+};
+function cmpH(){
+  const v=$("hcmp").value.trim().toLowerCase().replace(/\s/g,""),m=$("hmatch");
+  if(!v||!Object.keys(lastH).length){m.textContent="";return}
+  const ok=Object.values(lastH).includes(v);m.textContent=t(ok?"match":"nomatch");m.style.color=ok?"var(--ok)":"var(--bad)";
+}
+$("hcmp").oninput=cmpH;
+
+/* Phishing */
+$("pgo").onclick=()=>{
+  const out=$("pout");out.innerHTML="";let raw=$("url").value.trim();if(!raw)return;
+  const add=(c,m)=>{const d=document.createElement("div");d.className="fl "+c;d.textContent=(c==="ok"?"✔ ":c==="bad"?"✘ ":"⚠ ")+m;out.append(d)};
+  let u;try{u=new URL(/^[a-z]+:\/\//i.test(raw)?raw:"https://"+raw)}catch(e){return add("bad",t("p_bad"))}
+  const h=u.hostname,parts=h.split("."),dom=parts.slice(-2).join(".");let n=0;
+  const chk=(c,k,s="warn")=>{if(c){add(s,t(k));n++}};
+  chk(u.protocol!=="https:","p_http","bad");chk(/^\d{1,3}(\.\d{1,3}){3}$/.test(h),"p_ip","bad");chk(raw.includes("@"),"p_at","bad");
+  chk(h.includes("xn--"),"p_puny","bad");chk(parts.length>4,"p_sub");chk(raw.length>75,"p_long");
+  chk(["bit.ly","tinyurl.com","t.co","goo.gl","is.gd","cutt.ly","ow.ly"].includes(h),"p_short");
+  chk(/(login|verify|secure|account|update|bank|banco|paypal|signin)/i.test(h),"p_kw");
+  chk((h.match(/-/g)||[]).length>=3,"p_hy");chk(u.port&&!["80","443"].includes(u.port),"p_port");
+  if(!n)add("ok",t("p_ok"));
+  const d=document.createElement("div");d.className="note";d.textContent=t("p_dom")+" "+dom;out.append(d);
+};
+
+/* Ports + glossary */
+function portsRender(){
+  const q=$("pf").value.toLowerCase(),tb=$("ptb");tb.innerHTML="";
+  T.P.filter(p=>!q||(p[0]+" "+p[1]+" "+p[2][L]).toLowerCase().includes(q)).forEach(p=>{
+    const tr=document.createElement("tr"),cl=["l","m","h"][p[3]];
+    [p[0],p[1],p[2][L]].forEach(x=>{const td=document.createElement("td");td.textContent=x;tr.append(td)});
+    const td=document.createElement("td"),s=document.createElement("span");s.className="tag "+cl;s.textContent=T.r[p[3]][L];td.append(s);tr.append(td);tb.append(tr)});
+}
+$("pf").oninput=portsRender;
+function glRender(){
+  const q=$("gf").value.toLowerCase(),gl=$("gl");gl.innerHTML="";$("gf").placeholder=t("search");
+  T.G.filter(g=>!q||(g[0]+" "+g[1][L]).toLowerCase().includes(q)).forEach(g=>{
+    const a=document.createElement("dt"),b=document.createElement("dd");a.textContent=g[0];b.textContent=g[1][L];gl.append(a,b)});
+}
+$("gf").oninput=glRender;
+render();
+</script>
+</body>
+</html>

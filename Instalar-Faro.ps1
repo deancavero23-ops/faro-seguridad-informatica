@@ -110,7 +110,7 @@ if (-not $NoRegistry) {
     New-Item -Path $k -Force | Out-Null
     $uninstallCmd = 'powershell.exe -NoProfile -ExecutionPolicy Bypass -File "{0}"' -f (Join-Path $InstallDir 'Desinstalar-Faro.ps1')
     Set-ItemProperty -Path $k -Name DisplayName -Value 'FARO Seguridad Informática'
-    Set-ItemProperty -Path $k -Name DisplayVersion -Value '1.1.0'
+    Set-ItemProperty -Path $k -Name DisplayVersion -Value '1.1.2'
     Set-ItemProperty -Path $k -Name Publisher -Value 'FARO'
     Set-ItemProperty -Path $k -Name InstallLocation -Value $InstallDir
     Set-ItemProperty -Path $k -Name UninstallString -Value $uninstallCmd

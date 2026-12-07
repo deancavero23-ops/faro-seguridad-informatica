@@ -3,6 +3,15 @@
 Todas las cambios notables de FARO Seguridad Informática se documentan acá.
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-1.1.0/) y versionado semántico.
 
+## [1.1.2] — 2026-12-07
+
+### Agregado
+- Opción de menú **[A]** y modo `-Modo alerta`: ubica la carpeta de la extensión, muestra los pasos de carga y puede abrirla junto con `chrome://extensions`.
+- Instalador autocontenido con la extensión embebida (17 payloads); el instalador la copia a `Programs\FARO\Extension-Faro-Alerta-Phishing`.
+
+### Mejorado
+- Todo el conjunto queda en el mismo paquete: auditoría, reparación reversible, herramientas web, red/DNS, análisis de sitio, marcador y extensión de phishing.
+
 ## [1.1.1] — 2026-12-07
 
 ### Agregado

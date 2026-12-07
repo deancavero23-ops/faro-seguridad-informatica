@@ -4,9 +4,9 @@
  Opciones / Options:  -Modo auditoria|reparar|deshacer|herramientas|demo|publica|puertos|sitio|secretos|vigilancia   -Simulacro   -SinBarrido
  Auditoria = solo lectura. Reparar = con punto de restauracion, respaldo y confirmacion en cada accion.
 #>
-param([ValidateSet('menu','auditoria','reparar','deshacer','herramientas','demo','publica','puertos','sitio','secretos','vigilancia')][string]$Modo = 'menu', [switch]$Simulacro, [switch]$SinBarrido, [string]$Salida, [switch]$Help)
+param([ValidateSet('menu','auditoria','reparar','deshacer','herramientas','demo','publica','puertos','sitio','secretos','vigilancia','alerta')][string]$Modo = 'menu', [switch]$Simulacro, [switch]$SinBarrido, [string]$Salida, [switch]$Help)
 
-$AppVersion = '1.1.0'
+$AppVersion = '1.1.2'
 if ($Help) {
     Write-Host 'FARO Seguridad Informatica  v'$AppVersion -ForegroundColor Cyan
     Write-Host ''
@@ -24,6 +24,7 @@ if ($Help) {
     Write-Host '  sitio         Analiza DNS, TLS y cabeceras de una URL'
     Write-Host '  secretos      Busca claves y tokens en una carpeta'
     Write-Host '  vigilancia    Monitoreo de conexiones en tiempo real'
+    Write-Host '  alerta        Extensión de phishing para Chrome/Edge y pasos de carga'
     Write-Host ''
     Write-Host 'Ejemplos / Examples:'
     Write-Host '  .\Faro.ps1 -Modo auditoria'
@@ -585,6 +586,35 @@ function Open-FaroTools {
     [IO.File]::WriteAllBytes($f, [Convert]::FromBase64String(($ToolsB64 -replace '\s', '')))
     Write-Host "  Herramientas / Tools: $f" -ForegroundColor Yellow
     try { Start-Process $f } catch { }
+}
+function Open-FaroAlerta {
+    $es = ((Get-Culture).Name -like 'es*')
+    function SayA($a, $b, $c = 'White') { Write-Host ('  ' + $(if ($es) { $a } else { $b })) -ForegroundColor $c }
+    SayA 'ALERTA DE PHISHING EN EL NAVEGADOR (extension Chrome / Edge)' 'BROWSER PHISHING ALERT (Chrome / Edge extension)' 'Cyan'
+    $candidates = @(
+        (Join-Path $PSScriptRoot 'Extension-Faro-Alerta-Phishing'),
+        (Join-Path $PSScriptRoot (Join-Path 'extension' 'Faro-Alerta-Phishing')),
+        (Join-Path $env:LOCALAPPDATA (Join-Path 'Programs\FARO' 'Extension-Faro-Alerta-Phishing'))
+    )
+    $extDir = $candidates | Where-Object { Test-Path (Join-Path $_ 'manifest.json') } | Select-Object -First 1
+    if (-not $extDir) {
+        SayA 'No se encontro la carpeta de la extension. Reinstala el paquete para copiarla.' 'Extension folder not found. Reinstall the package to copy it.' 'Yellow'
+        return
+    }
+    SayA "Carpeta de la extension: $extDir" "Extension folder: $extDir" 'Gray'
+    SayA 'Pasos: 1) Abrir chrome://extensions  2) Activar Modo de desarrollador  3) Cargar extension sin empaquetar  4) Elegir esta carpeta.' 'Steps: 1) Open chrome://extensions  2) Turn on Developer mode  3) Load unpacked  4) Pick this folder.' 'White'
+    SayA 'El icono muestra la insignia ALTO (rojo), MEDIO (amarillo) o BAJO (verde) en cada sitio; el aviso grande aparece en ALTO/MEDIO.' 'The badge shows ALTO (red), MEDIO (yellow) or BAJO (green) on each site; the big alert appears on ALTO/MEDIO.' 'White'
+    $a = Read-Host '  Abrir ahora la carpeta y la pagina de extensiones? [S/N] / Open the folder and extensions page now? [Y/N]'
+    if ($a -match '^(s|si|sí|y|yes|a)$') {
+        try { Start-Process explorer.exe $extDir } catch { }
+        $chrome = @("$env:ProgramFiles\Google\Chrome\Application\chrome.exe", "${env:ProgramFiles(x86)}\Google\Chrome\Application\chrome.exe", (Join-Path $env:LOCALAPPDATA 'Google\Chrome\Application\chrome.exe')) | Where-Object { Test-Path $_ } | Select-Object -First 1
+        $edge = @("$env:ProgramFiles(x86)\Microsoft\Edge\Application\msedge.exe", "$env:ProgramFiles\Microsoft\Edge\Application\msedge.exe") | Where-Object { Test-Path $_ } | Select-Object -First 1
+        try {
+            if ($chrome) { Start-Process $chrome 'chrome://extensions' }
+            elseif ($edge) { Start-Process $edge 'edge://extensions' }
+            else { SayA 'No se detecto Chrome ni Edge en las rutas habituales.' 'No Chrome or Edge found in the usual paths.' 'Yellow' }
+        } catch { }
+    }
 }
 function Invoke-FaroAudit {
 param([switch]$SinBarrido, [switch]$Demo, [string]$Salida)
@@ -1424,6 +1454,7 @@ function Show-Menu {
     Write-Host '  [7] Puertas abiertas: mi red o un equipo     / Open doors: my network or a host'
     Write-Host '  [8] Analizar un sitio web (DNS, TLS, cabeceras) / Analyze a website (DNS, TLS, headers)'
     Write-Host '  [9] Claves, secretos y certificados olvidados / Forgotten keys, secrets and certificates'
+    Write-Host '  [A] Alerta de phishing en el navegador       / Browser phishing alert (extension)'
     Write-Host '  [W] Vigilancia en tiempo real                / Real-time watch'
     Write-Host '  [0] Salir / Exit'
     Write-Host ''
@@ -1439,6 +1470,7 @@ switch ($Modo) {
     'sitio'        { Invoke-FaroSite (Read-Host '  Sitio / Site') }
     'secretos'     { Invoke-FaroSecrets }
     'vigilancia'   { Invoke-FaroWatch }
+    'alerta'       { Open-FaroAlerta }
     default {
         $exit = $false
         while (-not $exit) {
@@ -1454,6 +1486,8 @@ switch ($Modo) {
                 '7' { Invoke-FaroPorts }
                 '8' { Invoke-FaroSite (Read-Host '  Sitio / Site (ej. ejemplo.com)') }
                 '9' { Invoke-FaroSecrets }
+                'a' { Open-FaroAlerta }
+                'A' { Open-FaroAlerta }
                 'w' { Invoke-FaroWatch }
                 'W' { Invoke-FaroWatch }
                 '0' { $exit = $true }

@@ -74,6 +74,7 @@ Las versiones publicadas se descargan desde la pestaña **Releases** del reposit
 | [6] IP pública y DNS | Datos de red pública | Sin administrador |
 | [7] Puertos abiertos | Escanea solo equipos propios de la red | Sin administrador |
 | [8] Análisis de sitio | DNS, TLS y cabeceras de seguridad | Sin administrador |
+| [A] Alerta de phishing | Extensión del navegador y pasos de carga | Sin administrador |
 | [9] Secretos olvidados | Busca claves y tokens en una carpeta | Sin administrador |
 | [W] Vigilancia en vivo | Registra conexiones a puertos sospechosos | Sin administrador |
 

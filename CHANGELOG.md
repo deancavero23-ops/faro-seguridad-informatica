@@ -3,6 +3,24 @@
 Todas las cambios notables de FARO Seguridad Informática se documentan acá.
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-1.1.0/) y versionado semántico.
 
+## [1.1.0] — 2026-12-07
+
+### Agregado
+- Red y DNS: geolocalización aproximada por IP (ciudad, región, país), proveedor/ASN vía `ipapi.co`, latencia de DNS públicos de referencia (1.1.1.1 y 8.8.8.8) comparada con el DNS local, aviso si el DNS local no responde o tarda más de 250 ms, y detección de IPv6 global activa.
+- Análisis de sitio: puntaje de suplantación (phishing) del dominio con nivel ALTO / MEDIO / BAJO (IP literal, punycode `xn--`, `@` en la URL, exceso de subdominios o guiones, palabras gancho y acortadores de URL), más cadena de redirecciones HTTP(S) de hasta 5 saltos con aviso cuando es larga (3 o más).
+- Alerta de phishing al navegar: marcador `Faro-Alerta-Phishing.bookmarklet.txt` que, desde cualquier página ya abierta, muestra un aviso flotante con el nivel y las señales detectadas; corre 100% en el equipo y no envía la URL a ningún servidor.
+- Panel web de phishing con nivel ALTO / MEDIO / BAJO y puntaje, además del código del marcador dentro de la pestaña Detector.
+
+### Mejorado
+- Módulo de IP pública: contexto geográfico y de proveedor, además de los puertos expuestos.
+- Módulo de sitio: la evaluación de riesgo corre incluso si el dominio no resuelve.
+
+### Seguridad
+- El marcador solo lee el DOM de la página actual: no hace peticiones de red ni guarda datos.
+
+### Corregido
+- Versión 1.1.0 visible en el menú y en la entrada de desinstalación.
+
 ## [1.0.0] — 2026-12-07
 
 ### Agregado

@@ -47,6 +47,8 @@ if (Test-Path $srcWeb) { Copy-Item $srcWeb (Join-Path $InstallDir 'index.html') 
 if (Test-Path $srcIcon) { Copy-Item $srcIcon (Join-Path $InstallDir 'faro.ico') -Force }
 $srcReadme = Join-Path $root 'Leer.txt'
 if (Test-Path $srcReadme) { Copy-Item $srcReadme (Join-Path $InstallDir 'Leer.txt') -Force }
+$srcBm = Join-Path $root 'Faro-Alerta-Phishing.bookmarklet.txt'
+if (Test-Path $srcBm) { Copy-Item $srcBm (Join-Path $InstallDir 'Faro-Alerta-Phishing.bookmarklet.txt') -Force }
 Say "Archivos copiados en: $InstallDir" "Files copied to: $InstallDir" 'Green'
 
 # 2. Atajos / Shortcuts
@@ -105,7 +107,7 @@ if (-not $NoRegistry) {
     New-Item -Path $k -Force | Out-Null
     $uninstallCmd = 'powershell.exe -NoProfile -ExecutionPolicy Bypass -File "{0}"' -f (Join-Path $InstallDir 'Desinstalar-Faro.ps1')
     Set-ItemProperty -Path $k -Name DisplayName -Value 'FARO Seguridad Informática'
-    Set-ItemProperty -Path $k -Name DisplayVersion -Value '1.0.0'
+    Set-ItemProperty -Path $k -Name DisplayVersion -Value '1.1.0'
     Set-ItemProperty -Path $k -Name Publisher -Value 'FARO'
     Set-ItemProperty -Path $k -Name InstallLocation -Value $InstallDir
     Set-ItemProperty -Path $k -Name UninstallString -Value $uninstallCmd

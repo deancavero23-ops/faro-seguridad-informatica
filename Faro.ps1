@@ -6,7 +6,7 @@
 #>
 param([ValidateSet('menu','auditoria','reparar','deshacer','herramientas','demo','publica','puertos','sitio','secretos','vigilancia')][string]$Modo = 'menu', [switch]$Simulacro, [switch]$SinBarrido, [string]$Salida, [switch]$Help)
 
-$AppVersion = '1.0.0'
+$AppVersion = '1.1.0'
 if ($Help) {
     Write-Host 'FARO Seguridad Informatica  v'$AppVersion -ForegroundColor Cyan
     Write-Host ''
@@ -1175,6 +1175,12 @@ function Invoke-FaroPublic {
         Add-Find 'INFO' 'Tu IP publica' 'Your public IP' $script:MyPublicIp $script:MyPublicIp
         try { $h = [System.Net.Dns]::GetHostEntry($script:MyPublicIp).HostName; Add-Find 'INFO' 'Nombre inverso (PTR)' 'Reverse name (PTR)' $h $h } catch { }
         try {
+            $g = Invoke-RestMethod -Uri "https://ipapi.co/$($script:MyPublicIp)/json/" -TimeoutSec 10
+            $geo = (@($g.city, $g.region, $g.country_name) | Where-Object { $_ }) -join ', '
+            if ($geo) { Add-Find 'INFO' 'Ubicacion aproximada por IP (base de datos, no exacta)' 'Approximate IP location (database, not exact)' $geo $geo }
+            if ($g.org) { Add-Find 'INFO' 'Proveedor / ASN de la conexion' 'Connection provider / ASN' $g.org $g.org }
+        } catch { }
+        try {
             $d = Invoke-RestMethod -Uri "https://internetdb.shodan.io/$($script:MyPublicIp)" -TimeoutSec 12
             $risky = @(21, 23, 135, 139, 445, 1433, 3306, 3389, 5432, 5900, 6379, 9200, 27017)
             $ports = @($d.ports); $vul = @($d.vulns)
@@ -1194,6 +1200,24 @@ function Invoke-FaroPublic {
             if (@($dns | Where-Object { $known -notcontains $_ }).Count -eq 0) { Add-Find 'OK' 'Usas DNS publicos reconocidos' 'You use well-known public DNS' $txt $txt }
             else { Add-Find 'INFO' 'DNS en uso (suele ser tu router o proveedor)' 'DNS in use (usually your router or ISP)' $txt $txt 'Para mas privacidad y proteccion: Configuracion > Red > DNS: 1.1.1.2 (bloquea malware) o 9.9.9.9, con DNS sobre HTTPS.' 'For more privacy and protection: Settings > Network > DNS: 1.1.1.2 (blocks malware) or 9.9.9.9, with DNS over HTTPS.' }
         }
+    }
+    # Latencia de DNS publicos y locales
+    if (Get-Command Resolve-DnsName -ErrorAction SilentlyContinue) {
+        $dnsProbe = { param($server, $name) $sw = [Diagnostics.Stopwatch]::StartNew(); try { Resolve-DnsName -Server $server -Name $name -QuickTimeout -ErrorAction Stop | Out-Null; $sw.Stop(); return [int]$sw.ElapsedMilliseconds } catch { $sw.Stop(); return -1 } }
+        $pub = foreach ($srv in @('1.1.1.1', '8.8.8.8')) { $ms = & $dnsProbe $srv 'example.com'; "$srv=" + $(if ($ms -lt 0) { 'sin respuesta' } else { "$ms ms" }) }
+        Add-Find 'INFO' 'Respuesta de DNS publicos de referencia' 'Reference public DNS response' ($pub -join ' | ') ($pub -join ' | ')
+        foreach ($srv in @($dns | Select-Object -First 2)) {
+            if (-not $srv) { continue }
+            $ms = & $dnsProbe $srv 'example.com'
+            if ($ms -lt 0) { Add-Find 'WARN' "El DNS local $srv no respondio la prueba rapida" "Local DNS $srv failed the quick test" '' '' 'Proba cambiar el DNS a 1.1.1.1 o 9.9.9.9 en la configuracion de red.' 'Try switching DNS to 1.1.1.1 or 9.9.9.9 in network settings.' }
+            elseif ($ms -gt 250) { Add-Find 'WARN' "DNS local lento: $srv" "Slow local DNS: $srv" "$ms ms" "$ms ms" 'Un DNS cercano y rapido mejora la navegacion y reduce bloqueos de suplantacion.' 'A close fast DNS improves browsing and cuts spoofing blocks.' }
+            else { Add-Find 'OK' "DNS local responde bien: $srv" "Local DNS responds well: $srv" "$ms ms" "$ms ms" }
+        }
+    }
+    # IPv6 global
+    if (Get-Command Get-NetIPAddress -ErrorAction SilentlyContinue) {
+        $v6 = @(Get-NetIPAddress -AddressFamily IPv6 -ErrorAction SilentlyContinue | Where-Object { $_.Status -eq 'Up' -and $_.IPAddress -notmatch '^(fe80|::1)' -and $_.PrefixOrigin -ne 'WellKnown' } | Select-Object -First 1)
+        if ($v6) { Add-Find 'INFO' 'Direccion IPv6 global activa' 'Active global IPv6 address' $v6.IPAddress $v6.IPAddress }
     }
     Save-NetReport 'Mi IP publica, DNS y puertas abiertas' 'My public IP, DNS and open doors'
 }
@@ -1231,10 +1255,32 @@ function Get-HttpResp($url) {
     $cookies = @(); $v = $null; if ($r.Headers.TryGetValues('Set-Cookie', [ref]$v)) { $cookies = @($v) }
     return [pscustomobject]@{ Code = [int]$r.StatusCode; H = $d; Cookies = $cookies }
 }
+function Get-FaroDomainRisk($hostName, $rawUrl) {
+    $score = 0; $reasons = @()
+    if ($hostName -match '^\d{1,3}(\.\d{1,3}){3}$') { $score += 3; $reasons += 'Usa una direccion IP en vez de nombre de dominio / IP instead of a domain name' }
+    if ($hostName -match 'xn--') { $score += 3; $reasons += 'Caracteres que imitan letras (punycode xn--) / look-alike punycode characters' }
+    if ($rawUrl -match '@') { $score += 2; $reasons += 'Signo @ en la URL: puede ocultar el destino real / @ in the URL can hide the real target' }
+    $parts = $hostName -split '\.'
+    if ($parts.Count -gt 4) { $score += 1; $reasons += 'Muchos niveles de subdominio / many subdomain levels' }
+    if (($parts -join '.' -split '-').Count -ge 4) { $score += 1; $reasons += 'Varios guiones en el dominio / multiple hyphens in the domain' }
+    if ($hostName -match '(login|signin|verify|secure|account|update|bank|banco|paypal|appleid|microsoft|support|urgent|urgente|cuenta)') { $score += 2; $reasons += 'Palabras de gancho del tipo login, banco, secure, paypal / bait words such as login, bank, secure, paypal' }
+    if (@('bit.ly', 'tinyurl.com', 't.co', 'goo.gl', 'is.gd', 'cutt.ly', 'ow.ly', 'rb.gy').Contains($hostName)) { $score += 2; $reasons += 'Es un acortador de URL / URL shortener service' }
+    return [pscustomobject]@{ Score = $score; Reasons = $reasons }
+}
 function Invoke-FaroSite($target, $httpsPort = 443, $httpPort = 80) {
     $script:NetItems.Clear()
     $hostName = ($target -replace '^[a-z]+://', '' -split '[/?#]')[0] -replace ':\d+$', ''
     Out2 "ANALISIS DE SITIO: $hostName" "SITE ANALYSIS: $hostName" 'Cyan'
+    # Riesgo de suplantacion (phishing) del nombre de dominio (se evalua aunque el dominio no resuelva)
+    $rawUrl = if ($target -match '^https?://') { $target } else { "https://$hostName/" }
+    $risk = Get-FaroDomainRisk $hostName $rawUrl
+    if ($risk.Score -ge 4) {
+        Add-Find 'BAD' 'ALTO riesgo de suplantacion (phishing)' 'HIGH phishing look-alike risk' ($risk.Reasons -join ' | ') ($risk.Reasons -join ' | ') 'No ingreses datos ni descargues archivos: cerra la pestana y escribi el dominio oficial manualmente.' 'Do not enter data or download files: close the tab and type the official domain manually.'
+    } elseif ($risk.Score -ge 2) {
+        Add-Find 'WARN' 'Riesgo medio de suplantacion' 'Medium look-alike risk' ($risk.Reasons -join ' | ') ($risk.Reasons -join ' | ') 'Verifica el dominio real (y el candado del navegador) antes de escribir contrasenas.' 'Check the real domain (and the browser lock) before typing passwords.'
+    } else {
+        Add-Find 'OK' 'Sin senales fuertes de phishing en el dominio' 'No strong phishing signals in the domain' '' ''
+    }
     $ip = Resolve-Target $hostName
     if (-not $ip) { Add-Find 'BAD' 'El nombre no existe o no resuelve' 'The name does not exist or does not resolve' $hostName $hostName; Save-NetReport "Sitio: $hostName" "Site: $hostName"; return }
     Add-Find 'INFO' 'Direccion IP del sitio' 'Site IP address' $ip $ip
@@ -1269,6 +1315,20 @@ function Invoke-FaroSite($target, $httpsPort = 443, $httpPort = 80) {
     } catch { Add-Find 'WARN' 'No se pudo establecer HTTPS' 'Could not establish HTTPS' "$($_.Exception.Message)" "$($_.Exception.Message)" 'Activa HTTPS con un certificado valido.' 'Enable HTTPS with a valid certificate.' }
     # HTTP -> HTTPS
     try { $r = Get-HttpResp "http://${hostName}:$httpPort/"; if ($r.Code -ge 300 -and $r.Code -lt 400 -and $r.H['location'] -like 'https://*') { Add-Find 'OK' 'HTTP redirige a HTTPS' 'HTTP redirects to HTTPS' $r.H['location'] $r.H['location'] } else { Add-Find 'WARN' 'HTTP no redirige a HTTPS' 'HTTP does not redirect to HTTPS' "Codigo $($r.Code)" "Status $($r.Code)" 'Redirige todo el trafico HTTP a HTTPS (301).' 'Redirect all HTTP traffic to HTTPS (301).' } } catch { Add-Find 'INFO' 'Puerto HTTP no responde' 'HTTP port does not respond' }
+    # Cadena de redirecciones HTTPS
+    try {
+        $cur = "https://${hostName}/"; $hops = 0; $final = $cur
+        for ($i = 0; $i -lt 5; $i++) {
+            $rr = Get-HttpResp $cur
+            if ($rr.Code -ge 300 -and $rr.Code -lt 400 -and $rr.H['location']) {
+                $hops++; $loc = $rr.H['location']
+                if ($loc -notmatch '^https?://') { $loc = 'https://' + $hostName + ($loc -replace '^/', '/') }
+                $final = $loc; $cur = $loc
+            } else { break }
+        }
+        if ($hops -ge 3) { Add-Find 'WARN' 'Cadena de redirecciones larga' 'Long redirect chain' "$hops saltos -> $final" "$hops hops -> $final" 'Segui la cadena y revisa el dominio final antes de iniciar sesion.' 'Follow the chain and check the final domain before signing in.' }
+        elseif ($hops -gt 0) { Add-Find 'INFO' 'Redireccion(es) hasta el contenido final' 'Redirect(s) to the final content' $final $final }
+    } catch { }
     # Cabeceras
     try {
         $r = Get-HttpResp "https://${hostName}:$httpsPort/"; $H = $r.H

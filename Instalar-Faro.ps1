@@ -49,6 +49,9 @@ $srcReadme = Join-Path $root 'Leer.txt'
 if (Test-Path $srcReadme) { Copy-Item $srcReadme (Join-Path $InstallDir 'Leer.txt') -Force }
 $srcBm = Join-Path $root 'Faro-Alerta-Phishing.bookmarklet.txt'
 if (Test-Path $srcBm) { Copy-Item $srcBm (Join-Path $InstallDir 'Faro-Alerta-Phishing.bookmarklet.txt') -Force }
+$srcExt = Join-Path $root (Join-Path 'extension' 'Faro-Alerta-Phishing')
+$dstExt = Join-Path $InstallDir 'Extension-Faro-Alerta-Phishing'
+if (Test-Path $srcExt) { Copy-Item $srcExt $dstExt -Recurse -Force }
 Say "Archivos copiados en: $InstallDir" "Files copied to: $InstallDir" 'Green'
 
 # 2. Atajos / Shortcuts

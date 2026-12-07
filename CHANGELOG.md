@@ -3,6 +3,15 @@
 Todas las cambios notables de FARO Seguridad Informática se documentan acá.
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-1.1.0/) y versionado semántico.
 
+## [1.1.1] — 2026-12-07
+
+### Agregado
+- Extensión de navegador Manifest V3 `extension/Faro-Alerta-Phishing` para Chrome / Edge: análisis automático ALTO / MEDIO / BAJO en cada sitio, insignia de color en el icono, aviso flotante en ALTO/MEDIO y ventana emergente con el detalle. No envía la URL ni datos a internet.
+- El instalador local copia la extensión a `Programs\FARO\Extension-Faro-Alerta-Phishing`; el desinstalador la elimina con el resto de la carpeta.
+
+### Mejorado
+- Paquete ZIP con la carpeta de la extensión incluida y guía de carga manual en `LEER-EXTENSION.txt`.
+
 ## [1.1.0] — 2026-12-07
 
 ### Agregado

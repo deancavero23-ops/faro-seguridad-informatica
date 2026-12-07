@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>FARO Alerta Phishing</title>
+<style>
+  :root{--navy:#0b141a;--panel:#10222c;--cyan:#39d6f2;--teal:#2dd4bf;--amber:#fbbf24;--red:#b3261e;--green:#1f7a4d;--ink:#e6f2f7;--muted:#9fb8c4;--line:#2a4a5a}
+  *{box-sizing:border-box}
+  body{margin:0;width:320px;background:var(--navy);color:var(--ink);font:14px/1.45 system-ui,"Segoe UI",sans-serif}
+  header{display:flex;gap:10px;align-items:center;padding:14px 16px;background:var(--panel);border-bottom:1px solid var(--line)}
+  header svg{flex-shrink:0}
+  header h1{font-size:15px;margin:0;letter-spacing:.02em}
+  header small{display:block;color:var(--muted);font-size:11.5px;font-weight:400}
+  main{padding:14px 16px}
+  .badge{display:inline-block;padding:5px 12px;border-radius:999px;font-weight:700;font-size:13px;color:#fff}
+  .badge.ALTO{background:var(--red)}
+  .badge.MEDIO{background:var(--amber);color:#241a00}
+  .badge.BAJO{background:var(--green)}
+  .meta{color:var(--muted);font-size:12.5px;margin:10px 0 4px;word-break:break-all}
+  .host{font-family:Consolas,monospace;color:#aee7f5;font-size:12.5px;word-break:break-all;margin-bottom:10px}
+  ul{margin:6px 0 0;padding-left:18px}
+  li{margin:5px 0;color:#d6e6ee;font-size:13px}
+  .okmsg{background:rgba(31,122,77,.14);border:1px solid var(--green);color:#8fe6b6;border-radius:10px;padding:10px 12px;font-size:13px}
+  footer{margin-top:12px;color:var(--muted);font-size:11.5px;border-top:1px solid var(--line);padding:10px 16px}
+  .row{display:flex;justify-content:space-between;align-items:center}
+  .pts{font-weight:700;color:var(--cyan)}
+</style>
+</head>
+<body>
+  <header>
+    <svg width="34" height="34" viewBox="0 0 64 64" aria-hidden="true">
+      <circle cx="32" cy="32" r="30" fill="#10222c"/>
+      <path d="M32 8 L36 18 H28 Z" fill="#fbbf24"/>
+      <path d="M32 20 L40 46 H24 Z" fill="#e6f2f7"/>
+      <rect x="28" y="26" width="8" height="4" fill="#39d6f2"/>
+      <rect x="27" y="34" width="10" height="4" fill="#39d6f2"/>
+      <path d="M12 48 Q32 40 52 48 L52 56 L12 56 Z" fill="#2dd4bf" opacity=".85"/>
+      <path d="M14 18 L22 22 M50 18 L42 22" stroke="#39d6f2" stroke-width="2" stroke-linecap="round"/>
+    </svg>
+    <div>
+      <h1>FARO Alerta Phishing</h1>
+      <small>Analisis local del sitio actual</small>
+    </div>
+  </header>
+  <main>
+    <div class="row">
+      <span id="nivel" class="badge BAJO">BAJO</span>
+      <span class="pts" id="puntos">0 puntos</span>
+    </div>
+    <div class="meta">Sitio analizado</div>
+    <div class="host" id="host">-</div>
+    <div id="razones"></div>
+    <div id="fallback" class="okmsg" hidden>No se puede analizar esta pagina (pagina interna del navegador). Abri un sitio normal y volve a consultar el icono.</div>
+  </main>
+  <footer>El analisis no envia la URL ni datos a internet. El aviso grande aparece automaticamente en riesgo ALTO o MEDIO.</footer>
+  <script src="popup.js"></script>
+</body>
+</html>

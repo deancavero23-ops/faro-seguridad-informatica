@@ -29,7 +29,7 @@ Herramienta educativa de ciberseguridad para Windows 10 / 11: auditoría en solo
 - **Reparación [2]** con respaldo: punto de restauración, exportación de registro/firewall y cuarentena en vez de borrado. Modo simulacro (`-Simulacro`) para ver qué haría sin tocar el equipo.
 - **Deshacer [3]** para restaurar los elementos puestos en cuarentena.
 - **Herramientas [4]**: medidor y generador de contraseñas, hash de archivos y textos, detector de phishing con nivel de riesgo, checklist de Windows, tabla de puertos y glosario.
-- **Alerta al navegar**: marcador `Faro-Alerta-Phishing.bookmarklet.txt` que muestra un aviso de phishing sobre cualquier página ya abierta, sin enviar la URL a internet.
+- **Alerta al navegar**: marcador `Faro-Alerta-Phishing.bookmarklet.txt` que muestra un aviso de phishing sobre cualquier página ya abierta, y extensión MV3 `extension/Faro-Alerta-Phishing` que analiza automáticamente cada sitio, pinta una insignia ALTO / MEDIO / BAJO y muestra el detalle en su ventana emergente. Todo local, sin enviar la URL a internet.
 - **Red [6] [7]**: IP pública con ubicación aproximada y proveedor/ASN, latencia de DNS públicos (1.1.1.1, 8.8.8.8) comparada con el DNS local, detección de IPv6, puertos visibles y escaneo de equipos propios de la red.
 - **Sitios [8]**: DNS/SPF/DMARC, TLS, cabeceras de seguridad, cookies, puntaje de suplantación (phishing) del dominio con nivel ALTO / MEDIO / BAJO y cadena de redirecciones.
 - **Secretos [9]** y **vigilancia en vivo [W]**: claves/tokens olvidados en carpetas y monitoreo de conexiones nuevas.
@@ -120,6 +120,7 @@ Abrir con doble clic en el archivo `index.html` o desde el atajo **FARO - Págin
 | `faro.ico` | Icono de los atajos del Escritorio y del Menú Inicio |
 | `Leer.txt` | Guía bilingüe rápida (español / inglés) |
 | `Faro-Alerta-Phishing.bookmarklet.txt` | Marcador para la barra del navegador: alerta de phishing al revisar una página abierta |
+| `extension/Faro-Alerta-Phishing/` | Extensión MV3 de Chrome / Edge: alerta automática ALTO / MEDIO / BAJO en cada sitio; cargar sin empaquetar desde `chrome://extensions` (instrucciones en `LEER-EXTENSION.txt`) |
 
 ## Privacidad y seguridad
 

@@ -1,0 +1,36 @@
+FARO Alerta Phishing - Extension del navegador (Chrome / Edge)
+=================================================================
+
+QUE HACE
+--------
+- Revisa localmente cada pagina que abris (HTTP/HTTPS) y calcula un nivel:
+  ALTO / MEDIO / BAJO.
+- En riesgo ALTO o MEDIO muestra un aviso en la parte superior derecha con las
+  senales detectadas (IP en vez de dominio, punycode xn--, @ en la URL, demasiados
+  subdominios o guiones, palabras gancho, acortadores, falta de HTTPS, campos de
+  contrasena junto a riesgo).
+- El icono del navegador lleva una insignia de color: roja = ALTO, amarilla = MEDIO,
+  verde = BAJO. Al hacer clic en el icono se ve el detalle del sitio actual.
+- No envia la URL ni ningun dato a internet: todo corre en el navegador.
+
+CARGAR EN CHROME (una sola vez)
+-------------------------------
+1. Abrir Chrome y escribir en la barra de direcciones:  chrome://extensions
+2. Activar el interruptor "Modo de desarrollador" (arriba a la derecha).
+3. Clic en "Cargar extension sin empaquetar" / "Load unpacked".
+4. Elegir la carpeta:  C:\Users\Pc1\AppData\Local\Programs\FARO\Extension-Faro-Alerta-Phishing
+5. La extension "FARO Alerta Phishing" queda activa. Probarla en cualquier sitio.
+
+CARGAR EN EDGE
+--------------
+1. Escribir:  edge://extensions
+2. Activar "Modo de desarrollador".
+3. "Cargar descomprimida" y elegir la misma carpeta de arriba.
+
+NOTAS
+-----
+- No aparece en paginas internas del navegador (chrome://, edge://, tienda de
+  extensiones): es normal, ahi no hay sitio que analizar.
+- Es una ayuda, no un garantia: ante la duda, cerrar la pestana y escribir el
+  dominio oficial manualmente.
+- Para desactivarla, apagar el interruptor en la pagina de extensiones.
